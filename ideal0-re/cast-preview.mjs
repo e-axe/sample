@@ -1,4 +1,4 @@
-import { characters, sessions } from './show-data.mjs';
+import { actorNamesByRole, characters, idealRoles, sessions } from './show-data.mjs';
 
 const allSessions = sessions.map(({ id }) => id);
 const alternatingSessions = [
@@ -13,8 +13,10 @@ const staggeredSessions = [
 const tripleRoles = new Set(['霧谷あさひ', '小暮愛']);
 const pad = (number) => String(number).padStart(2, '0');
 let readingNumber = 0;
+let idealNumber = 0;
 
-// READINGの人数と出演回を確認するための仮表示。
+// 城崎華恋／プレミアム・プリンセスは初演の資料で確認済み。
+// 登場人物とアイディール役の配置は確認用。アイディール役の出演者名は確定配役を参照する。
 export const castPreview = characters.map((role, index) => {
   const appearances = index === 0 ? [allSessions]
     : tripleRoles.has(role.name) ? staggeredSessions : alternatingSessions;
@@ -26,5 +28,10 @@ export const castPreview = characters.map((role, index) => {
       sessions: ids,
     };
   });
-  return { ...role, reading };
+  const idealName = role.hasIdeal === false ? undefined : idealRoles[idealNumber++];
+  const actorRole = idealName ? {
+    name: idealName,
+    performer: actorNamesByRole.get(idealName),
+  } : undefined;
+  return { ...role, reading, actorRole };
 });
