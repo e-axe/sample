@@ -1,7 +1,7 @@
 // node ideal0-re/render.mjs regenerates the matching sections of index.html.
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { actors, characters, ensemble, fares, idealRoles, sales, sessions } from './show-data.mjs';
+import { actors, characters, ensemble, fares, sales, sessions } from './show-data.mjs';
 import { castPreview } from './cast-preview.mjs';
 
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => ({
@@ -14,13 +14,17 @@ const previewCasting = castCharacters.length === 0;
 const scheduleReading = previewCasting
   ? castPreview.flatMap(({ name: role, reading }) => reading.map((person) => ({ ...person, role })))
   : readingCast;
-const actorPortraits = new Map(actors.map(([name, , image]) => [name, image]));
+const actorsByRole = new Map(actors.map((actor) => [actor.role, actor]));
+const pairedRoles = new Set(castCharacters.flatMap(({ actorRole }) => actorRole ? [actorRole.name] : []));
+const unpairedActors = actors.filter(({ role }) => !pairedRoles.has(role));
 const dateFormat = new Intl.DateTimeFormat('ja-JP', { weekday: 'short', timeZone: 'Asia/Tokyo' });
 const number = new Intl.NumberFormat('ja-JP');
 const rosterKey = (group, name) => `${group}:${name}`;
 
 assert.equal(schedule.size, sessions.length, 'セッションIDが重複しています');
 assert.equal(new Set(readingCast.map(({ id }) => id)).size, readingCast.length, 'READINGのIDが重複しています');
+assert.equal(actorsByRole.size, actors.length, 'アイディール役が重複しています');
+assert.equal(new Set(actors.map(({ name }) => name)).size, actors.length, 'ACTOR出演者が重複しています');
 const dateTimes = sessions.map(({ date, time }) => date + 'T' + time);
 assert.deepEqual(dateTimes, [...dateTimes].sort(), '開演時刻は昇順で登録してください');
 for (const person of readingCast) {
@@ -31,8 +35,7 @@ for (const person of readingCast) {
 for (const { name, actorRole, hasIdeal } of characters) {
   if (actorRole) {
     assert.notEqual(hasIdeal, false, `アイディールを持たない登場人物に配役が登録されています: ${name}`);
-    assert.ok(idealRoles.includes(actorRole.name), 'アイディール役が未登録です');
-    assert.ok(actorPortraits.has(actorRole.performer), 'ACTOR出演者が未登録です');
+    assert.equal(actorsByRole.get(actorRole.name)?.name, actorRole.performer, `ACTORの確定配役と一致しません: ${actorRole.name}`);
   }
 }
 for (const [name, , , appearances = []] of ensemble) {
@@ -72,14 +75,15 @@ function renderCharacter(role) {
     ? `<p class="ideal-role"><strong class="ideal-role-name">${escape(actorRole.name).replaceAll('・', '・<wbr>')}</strong></p>`
     : '';
   const pair = actorRole
-    ? `<div class="paired-actor">${renderPortraitLink(actorRole.image ?? actorPortraits.get(actorRole.performer), actorRole.performer, previewCasting ? actorRole.id : rosterKey('actor', actorRole.performer))}<strong class="performer-name">${escape(actorRole.performer)}</strong></div>`
-    : '<p class="role-pending">アイディール役の配役は後日発表</p>';
-  const actorSide = role.hasIdeal === false ? ''
-    : `\n                <div class="actor-side"><div class="actor-heading"><h5 class="cast-role-title"><span lang="en">ACTOR</span> <span class="ideal-label">アイディール</span></h5>${idealName}</div>${pair}</div>`;
+    ? `<div class="paired-actor">${renderPortraitLink(actorRole.image ?? actorsByRole.get(actorRole.name).image, actorRole.performer, rosterKey('actor', actorRole.performer))}<strong class="performer-name">${escape(actorRole.performer)}</strong></div>`
+    : '';
+  const actorSide = actorRole
+    ? `\n                <div class="actor-side"><div class="actor-heading"><h5 class="cast-role-title"><span lang="en">ACTOR</span> <span class="ideal-label">アイディール</span></h5>${idealName}</div>${pair}</div>`
+    : '';
   const connection = role.reading?.length && actorRole
     ? '\n                <span class="ideal-connection" aria-hidden="true"><span class="ideal-spark"></span></span>'
     : '';
-  const layout = role.hasIdeal === false ? ' reading-only'
+  const layout = !actorRole ? ' reading-only'
     : connection && role.reading.length > 1 ? ' shared-ideal' : '';
   return `            <article class="character">
               <header class="character-head"><h4>${escape(role.name)}</h4>${role.note ? `<p>${escape(role.note)}</p>` : ''}</header>
@@ -90,26 +94,22 @@ function renderCharacter(role) {
 }
 
 function renderRoleCatalogue() {
-  const assignedIdeals = new Set(castCharacters.flatMap(({ actorRole }) => actorRole ? [actorRole.name] : []));
-  const groups = [
-    { title: '登場人物', names: characters.filter((role) => !castCharacters.includes(role)).map(({ name }) => name) },
-    { title: 'アイディール役', names: idealRoles.filter((name) => !assignedIdeals.has(name)) },
-  ].filter(({ names }) => names.length);
-  if (!groups.length) return '';
+  const unlisted = characters.filter((role) => !castCharacters.includes(role));
+  if (!unlisted.length) return '';
   return `            <div class="role-catalogue">
-              ${groups.map(({ title, names }) => `<div class="role-panel">
-                <h4>${title}</h4>
-                <ul class="role-names plain-list" role="list">${names.map((name) => `<li>${escape(name)}</li>`).join('')}</ul>
-              </div>`).join('\n              ')}
+              <div class="role-panel">
+                <h4>登場人物</h4>
+                <ul class="role-names plain-list" role="list">${unlisted.map(({ name }) => `<li>${escape(name)}</li>`).join('')}</ul>
+              </div>
             </div>`;
 }
 
 function renderCastGrid(cast, group) {
   return `          <ul class="cast-grid plain-list" role="list">
-${cast.map(([name, affiliation, image]) => `            <li class="cast-card">
+${cast.map(({ name, affiliation, image, role }) => `            <li class="cast-card">
               ${renderPortraitLink(image, name, rosterKey(group, name))}
               <div class="cast-card-caption">
-                <strong>${escape(name)}</strong>${affiliation ? `<small>${escape(affiliation)}</small>` : ''}
+                ${role ? `<small>${escape(role)}</small>` : ''}<strong>${escape(name)}</strong>${affiliation ? `<small>${escape(affiliation)}</small>` : ''}
               </div>
             </li>`).join('\n')}
           </ul>`;
@@ -119,13 +119,7 @@ function renderScheduleFilter() {
   const allAppearances = sessions.map(({ id }) => id);
   const groups = [
     { label: previewCasting ? 'READING（仮）' : 'READING', people: scheduleReading },
-    {
-      label: 'アイディール（仮）',
-      people: previewCasting ? castPreview.filter(({ actorRole }) => actorRole).map(({ name: role, actorRole }) => ({
-        ...actorRole, name: actorRole.performer, role, sessions: allAppearances,
-      })) : [],
-    },
-    { label: 'アイディール', people: actors.map(([name]) => ({ name, id: rosterKey('actor', name), sessions: allAppearances })) },
+    { label: 'アイディール', people: actors.map(({ name, role }) => ({ name, role, id: rosterKey('actor', name), sessions: allAppearances })) },
     { label: 'アンサンブル', people: ensemble.map(([name, , , appearances = []]) => ({ name, id: rosterKey('ensemble', name), sessions: appearances })) },
   ];
   const options = groups.map(({ label: groupLabel, people }) => {
@@ -134,7 +128,7 @@ function renderScheduleFilter() {
 ${people.map((person) => `                <option value="${escape(person.id)}" data-sessions="${person.sessions.join(' ')}">${escape(person.name)}${person.role ? ` ／ ${escape(person.role)}` : ''}</option>`).join('\n')}
               </optgroup>`;
   }).filter(Boolean).join('\n');
-  return `${previewCasting ? '          <p class="schedule-preview-note">READINGとアイディールの出演情報は確認用の仮表示です。</p>\n' : ''}          <div class="schedule-filter" hidden>
+  return `${previewCasting ? '          <p class="schedule-preview-note">READINGの出演情報は確認用の仮表示です。</p>\n' : ''}          <div class="schedule-filter" hidden>
             <label for="schedule-performer">出演者から出演回を探す</label>
             <select id="schedule-performer" aria-controls="schedule-list">
               <option value="">全日程を表示</option>
@@ -219,9 +213,14 @@ function renderSale() {
 }
 
 const parts = {
-  characters: `${previewCasting ? '            <p class="cast-preview-note"><strong>配役プレビュー</strong> 役の組み合わせ・出演者・写真は確認用の仮表示です。</p>\n' : ''}            <div class="character-list">\n${(previewCasting ? castPreview : castCharacters).map(renderCharacter).join('\n')}\n            </div>`,
+  'actor-link': unpairedActors.length ? '            <a class="chip" href="#actor">アイディール役</a>' : '',
+  characters: `${previewCasting ? '            <p class="cast-preview-note"><strong>READINGプレビュー</strong> 出演者・写真は確認用の仮表示です。</p>\n' : ''}            <div class="character-list">\n${(previewCasting ? castPreview : castCharacters).map(renderCharacter).join('\n')}\n            </div>`,
+  actors: unpairedActors.length ? `        <section class="cast-group" id="actor" aria-labelledby="actor-title">
+          <div class="cast-group-head"><h3 class="ribbon" id="actor-title" lang="en">ACTOR</h3><span>アイディール役・全セッション出演</span></div>
+${renderCastGrid(unpairedActors, 'actor')}
+        </section>` : '',
   roles: previewCasting ? '' : renderRoleCatalogue(),
-  ensemble: renderCastGrid(ensemble, 'ensemble'),
+  ensemble: renderCastGrid(ensemble.map(([name, affiliation, image]) => ({ name, affiliation, image })), 'ensemble'),
   'schedule-filter': renderScheduleFilter(),
   schedule: renderSchedule(),
   fares: renderFares(),
