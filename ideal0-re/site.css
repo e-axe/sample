@@ -14,7 +14,7 @@
 }
 @font-face {
   font-family: "Noto Sans JP Web";
-  src: url("./assets/noto-sans-jp.woff2") format("woff2");
+  src: url("./assets/noto-sans-jp.woff2?v=20261201-1") format("woff2");
   font-weight: 400 900;
   font-display: swap;
 }
@@ -326,7 +326,10 @@ body:has(.flyer-dialog[open]) .mobile-cta { display: none; }
 }
 .performer { flex: 0 1 var(--portrait-size); position: relative; }
 .paired-actor { width: 100%; }
-.performer-name { display: block; font-size: var(--portrait-caption-size); font-weight: 900; line-height: 1.35; overflow-wrap: anywhere; }
+.performer-name {
+  display: block; font-size: var(--portrait-caption-size); font-weight: 900; line-height: 1.35;
+  line-break: strict; overflow-wrap: anywhere; text-wrap: balance;
+}
 .ideal-role { min-width: 0; margin-top: 3px; line-height: 1.4; overflow-wrap: anywhere; }
 .ideal-role-name {
   color: #840043; font-size: clamp(1.04rem, 1.92vw, 1.48rem); font-weight: 900; word-break: keep-all;
