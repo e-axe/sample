@@ -43,9 +43,21 @@ export const idealRoles = [...actorNamesByRole.keys()];
 // ENSEMBLEの個別出演回が確定したら、4番目にセッションIDの配列を登録する。
 // READINGの写真は各 reading メンバーの image に登録する。
 export const actors = [
-  ['石原美沙紀', 'おとな小学生'], ['山岸理子'], ['神志那結衣'], ['篠原望'],
-  ['石井萌々果'], ['小山内花凜'], ['三田美吹'], ['城崎桃華'], ['古仲可奈'],
-  ['村星りじゅ'], ['結城りな'], ['花塚廉太郎', 'おとな小学生'], ['大橋篤'], ['高田舟'], ['加藤光大'],
+  ['石原美沙紀', 'おとな小学生', 'cast/ACTOR_石原美沙紀.webp'],
+  ['山岸理子', '', 'cast/ACTOR_山岸理子.webp'],
+  ['神志那結衣', '', 'cast/ACTOR_神志那結衣.webp'],
+  ['篠原望', '', 'cast/ACTOR_篠原望.webp'],
+  ['石井萌々果', '', 'cast/ACTOR_石井萌々果.webp'],
+  ['小山内花凜', '', 'cast/ACTOR_小山内花凜.webp'],
+  ['三田美吹', '', 'cast/ACTOR_三田美吹.webp'],
+  ['城崎桃華', '', 'cast/ACTOR_城崎桃華.webp'],
+  ['古仲可奈', '', 'cast/ACTOR_古仲可奈.webp'],
+  ['村星りじゅ', '', 'cast/ACTOR_村星りじゅ.webp'],
+  ['結城りな', '', 'cast/ACTOR_結城りな.webp'],
+  ['花塚廉太郎', 'おとな小学生', 'cast/ACTOR_花塚廉太郎.webp'],
+  ['大橋篤', '', 'cast/ACTOR_大橋篤.webp'],
+  ['高田舟', '', 'cast/ACTOR_高田舟.webp'],
+  ['加藤光大', '', 'cast/ACTOR_加藤光大.webp'],
 ];
 
 export const ensemble = [
