@@ -15,7 +15,7 @@ const pad = (number) => String(number).padStart(2, '0');
 let readingNumber = 0;
 let idealNumber = 0;
 
-// 城崎華恋／プレミアム・プリンセスは初演の資料で確認済み。
+// 城咲華恋とプレミアム・プリンセスの対応は初演の資料で確認済み。
 // 登場人物とアイディール役の配置は確認用。アイディール役の出演者名は確定配役を参照する。
 export const castPreview = characters.map((role, index) => {
   const appearances = index === 0 ? [allSessions]
