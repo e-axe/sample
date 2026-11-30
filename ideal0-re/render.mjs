@@ -14,7 +14,10 @@ const previewCasting = castCharacters.length === 0;
 const scheduleReading = previewCasting
   ? castPreview.flatMap(({ name: role, reading }) => reading.map((person) => ({ ...person, role })))
   : readingCast;
-const actorPortraits = new Map(actors.map(([name, , image]) => [name, image]));
+const actorPortraitVersion = '20261130-2';
+const actorPortraits = new Map(actors.map(([name, , image]) => [
+  name, image ? `${image}?v=${actorPortraitVersion}` : image,
+]));
 const actorRolesByName = new Map([...actorNamesByRole].map(([role, name]) => [name, role]));
 const dateFormat = new Intl.DateTimeFormat('ja-JP', { weekday: 'short', timeZone: 'Asia/Tokyo' });
 const number = new Intl.NumberFormat('ja-JP');
