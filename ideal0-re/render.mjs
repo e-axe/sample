@@ -57,18 +57,23 @@ function renderPortraitLink(image, name, id) {
 
 const credit = ({ name, affiliation }) => affiliation ? `${name}（${affiliation}）` : name;
 
+function renderCastCaption({ name, affiliation }) {
+  const affiliationLabel = affiliation ? `<small class="performer-affiliation">${escape(affiliation)}</small>` : '';
+  return `<div class="cast-card-caption"><strong class="performer-name">${escape(name)}</strong>${affiliationLabel}</div>`;
+}
+
 function renderPerformer(person) {
   const { id, number, name, photo } = person;
   const image = photo ? portraitPath(number) : undefined;
   const portrait = id ? renderPortraitLink(image, name, id) : renderPortrait();
-  return `<li class="performer"${id ? ` id="${escape(id)}" tabindex="-1"` : ''}>${portrait}<strong class="performer-name">${escape(credit(person))}</strong></li>`;
+  return `<li class="performer"${id ? ` id="${escape(id)}" tabindex="-1"` : ''}>${portrait}${renderCastCaption(person)}</li>`;
 }
 
 function renderCharacter(role) {
   const reading = `<ul class="performer-list plain-list" role="list">${role.reading.map(renderPerformer).join('')}</ul>`;
   const actor = actorsByRole.get(role.previewIdeal);
   const actorSide = actor
-    ? `\n                <div class="actor-side"><div class="actor-heading"><h5 class="cast-role-title"><span lang="en">ACTOR</span> <span class="ideal-label">アイディール</span></h5><p class="ideal-role"><strong class="ideal-role-name">${escape(actor.role).replaceAll('・', '・<wbr>')}</strong></p></div><div class="paired-actor">${renderPortraitLink(portraitPath(actor.number), actor.name, rosterKey('actor', actor.name))}<strong class="performer-name">${escape(credit(actor))}</strong></div></div>`
+    ? `\n                <div class="actor-side"><div class="actor-heading"><h5 class="cast-role-title"><span lang="en">ACTOR</span> <span class="ideal-label">アイディール</span></h5><p class="ideal-role"><strong class="ideal-role-name">${escape(actor.role).replaceAll('・', '・<wbr>')}</strong></p></div><div class="paired-actor">${renderPortraitLink(portraitPath(actor.number), actor.name, rosterKey('actor', actor.name))}${renderCastCaption(actor)}</div></div>`
     : '';
   const connection = actor
     ? '\n                <span class="ideal-connection" aria-hidden="true"><span class="ideal-spark"></span></span>'
@@ -84,7 +89,7 @@ function renderCharacter(role) {
 
 function renderEnsemble() {
   return `          <ul class="cast-grid plain-list" role="list">
-${ensemble.map((person) => `            <li class="cast-card"><div class="cast-card-caption"><strong>${escape(credit(person))}</strong></div></li>`).join('\n')}
+${ensemble.map((person) => `            <li class="cast-card">${renderCastCaption(person)}</li>`).join('\n')}
           </ul>`;
 }
 

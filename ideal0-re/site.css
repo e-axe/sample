@@ -14,7 +14,7 @@
 }
 @font-face {
   font-family: "Noto Sans JP Web";
-  src: url("./assets/noto-sans-jp.woff2?v=20261201-1") format("woff2");
+  src: url("./assets/noto-sans-jp.woff2?v=20261201-3") format("woff2");
   font-weight: 400 900;
   font-display: swap;
 }
@@ -244,6 +244,8 @@ body:has(.flyer-dialog[open]) .mobile-cta { display: none; }
 
 .cast {
   --cast-portrait-size: clamp(101px, 15.6vw, 176px);
+  --portrait-caption-size: clamp(.9rem, 1.55vw, 1.15rem);
+  --portrait-affiliation-size: clamp(.6875rem, 1.2vw, .8125rem);
   position: relative; border-block: 1px solid #eab1d2; background: linear-gradient(#fce5f3, #fff8fc 55%, #ffeafa);
 }
 .section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 13px 22px; margin-bottom: 17px; }
@@ -273,7 +275,6 @@ body:has(.flyer-dialog[open]) .mobile-cta { display: none; }
   --role-title-size: clamp(25px, 3.25vw, 35px);
   --role-title-height: calc(1.15 * var(--role-title-size));
   --role-title-gap: 16px;
-  --portrait-caption-size: clamp(.9rem, 1.55vw, 1.15rem);
   --portrait-caption-gap: 8px;
   display: grid; justify-content: center; align-items: start; isolation: isolate;
   grid-template-columns: minmax(0, var(--reading-width)) clamp(28px, 8vw, 105px) minmax(0, calc(var(--portrait-size) + 24px));
@@ -326,10 +327,6 @@ body:has(.flyer-dialog[open]) .mobile-cta { display: none; }
 }
 .performer { flex: 0 1 var(--portrait-size); position: relative; }
 .paired-actor { width: 100%; }
-.performer-name {
-  display: block; font-size: var(--portrait-caption-size); font-weight: 900; line-height: 1.35;
-  line-break: strict; overflow-wrap: anywhere; text-wrap: balance;
-}
 .ideal-role { min-width: 0; margin-top: 3px; line-height: 1.4; overflow-wrap: anywhere; }
 .ideal-role-name {
   color: #840043; font-size: clamp(1.04rem, 1.92vw, 1.48rem); font-weight: 900; word-break: keep-all;
@@ -358,9 +355,15 @@ body:has(.flyer-dialog[open]) .mobile-cta { display: none; }
 .cast-portrait-placeholder { background: radial-gradient(circle, #fae5f1, #f3cce1); }
 .cast-portrait-link { display: grid; justify-items: center; width: var(--portrait-size); max-width: 100%; border-radius: 50%; text-decoration: none; }
 .cast-portrait-link:is(:hover, :focus-visible) .cast-portrait { border-color: var(--dark-pink); }
-.cast-card-caption { display: grid; justify-items: center; text-align: center; overflow-wrap: anywhere; }
-.cast-card-caption strong { line-height: 1.3; font-size: clamp(14px, 1.75vw, 20px); font-weight: 900; }
-.cast-card-caption small { margin-top: .18em; color: var(--muted); font-size: .8125rem; line-height: 1.3; }
+.cast-card-caption { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; width: 100%; text-align: center; }
+.performer-name {
+  min-width: 0; font: 900 var(--portrait-caption-size)/1.35 var(--body);
+  line-break: strict; overflow-wrap: anywhere; text-wrap: balance;
+}
+.performer-affiliation {
+  margin-block-start: .18em; color: var(--muted); font: 600 var(--portrait-affiliation-size)/1.4 var(--body);
+  white-space: nowrap;
+}
 
 .booking { background: radial-gradient(ellipse at 48% 20%, #fff2fa 8%, #fce3f6 100%); }
 .booking-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
@@ -509,13 +512,16 @@ body:has(.flyer-dialog[open]) .mobile-cta { display: none; }
   .ideal-connection::before { inset-inline-start: -9px; }
   .shared-ideal {
     /* Center on the reading portraits, accounting for the caption under each one. */
-    --reading-center-offset: calc(-.5 * (var(--portrait-caption-gap) + 1.35 * var(--portrait-caption-size)));
+    --reading-caption-height: calc(1.35 * var(--portrait-caption-size));
+    --reading-center-offset: calc(-.5 * (var(--portrait-caption-gap) + var(--reading-caption-height)));
     --connection-color: #c65e94;
     --role-title-gap: 12px;
   }
+  .shared-ideal:has(.reading-side .performer-affiliation) { --reading-caption-height: calc(2.7 * var(--portrait-caption-size)); }
   .shared-ideal .paired-actor { display: contents; }
   .shared-ideal .cast-role-title { min-height: 0; }
   .shared-ideal .performer-list { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; align-self: center; }
+  .shared-ideal .reading-side .cast-card-caption { min-block-size: var(--reading-caption-height); }
   .shared-ideal .ideal-connection, .shared-ideal .actor-side { align-self: center; transform: translateY(var(--reading-center-offset)); }
   .shared-ideal .actor-side {
     grid-area: 2 / 3; display: grid; grid-template: 1fr auto 1fr / minmax(0, 1fr);
@@ -523,7 +529,7 @@ body:has(.flyer-dialog[open]) .mobile-cta { display: none; }
   }
   .shared-ideal .actor-heading { grid-area: 1 / 1; align-self: end; justify-self: stretch; margin-bottom: 4px; }
   .shared-ideal .paired-actor .cast-portrait-link { grid-row: 2; }
-  .shared-ideal .paired-actor .performer-name { grid-row: 3; }
+  .shared-ideal .paired-actor .cast-card-caption { grid-row: 3; }
   .shared-ideal .ideal-connection { margin-top: 0; }
   .shared-ideal .ideal-connection::before, .shared-ideal .ideal-spark { inset-inline-start: 7px; }
   .shared-ideal .ideal-connection::after {
