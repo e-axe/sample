@@ -21,7 +21,7 @@ assert.equal(schedule.size, sessions.length, 'セッションIDが重複して�
 const castNumbers = [...readingCast, ...actors, ...ensemble].map(({ number }) => number);
 assert.deepEqual(castNumbers, castNumbers.map((_, index) => index + 1), 'キャスト番号と掲載順が一致しません');
 assert.equal(new Set(readingCast.map(({ id }) => id)).size, readingCast.length, 'READINGのIDが重複しています');
-const assignedIdeals = characters.map(({ previewIdeal }) => previewIdeal).filter(Boolean);
+const assignedIdeals = characters.map(({ idealRole }) => idealRole).filter(Boolean);
 assert.equal(actorsByRole.size, actors.length, 'ACTORの配役が重複しています');
 assert.equal(assignedIdeals.length, actors.length, 'アイディール役の対応件数が一致しません');
 assert.deepEqual(new Set(assignedIdeals), new Set(actorsByRole.keys()), 'アイディール役とACTOR名簿が一致しません');
@@ -71,7 +71,7 @@ function renderPerformer(person) {
 
 function renderCharacter(role) {
   const reading = `<ul class="performer-list plain-list" role="list">${role.reading.map(renderPerformer).join('')}</ul>`;
-  const actor = actorsByRole.get(role.previewIdeal);
+  const actor = actorsByRole.get(role.idealRole);
   const actorSide = actor
     ? `\n                <div class="actor-side"><div class="actor-heading"><h5 class="cast-role-title"><span lang="en">ACTOR</span> <span class="ideal-label">アイディール</span></h5><p class="ideal-role"><strong class="ideal-role-name">${escape(actor.role).replaceAll('・', '・<wbr>')}</strong></p></div><div class="paired-actor">${renderPortraitLink(portraitPath(actor.number), actor.name, rosterKey('actor', actor.name))}${renderCastCaption(actor)}</div></div>`
     : '';
