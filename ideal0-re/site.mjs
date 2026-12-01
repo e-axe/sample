@@ -11,6 +11,15 @@ const scheduleDays = [...document.querySelectorAll('.day-row')];
 const scheduleList = document.getElementById('schedule-list');
 const performerFilter = document.getElementById('schedule-performer');
 const filterResult = document.querySelector('.schedule-results');
+const search = document.getElementById('schedule-search');
+const matches = document.getElementById('performer-matches');
+const searchFeedback = document.querySelector('.search-feedback');
+const reset = document.querySelector('.schedule-reset');
+const performers = [...performerFilter.options].slice(1);
+const ticketSelection = document.querySelector('.ticket-selection');
+const ticketSession = document.getElementById('ticket-session');
+const ticketPerformer = document.getElementById('ticket-performer');
+const ticketBack = document.getElementById('ticket-back');
 const flyer = document.getElementById('flyer');
 const flyerDialog = document.querySelector('.flyer-dialog');
 
@@ -56,55 +65,127 @@ nav.addEventListener('click', (event) => {
   if (section) focusSection(section);
 });
 
-function updateScheduleFilter() {
+function currentSelection() {
   const selected = performerFilter.selectedOptions[0];
-  const matching = selected?.value ? selected.dataset.sessions.split(' ').filter(Boolean) : null;
+  return selected?.value ? selected : null;
+}
+
+function appearancesFor(performer) {
+  return performer.dataset.sessions.split(' ').filter(Boolean);
+}
+
+function normalizeSearch(text) {
+  return text.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, (kana) =>
+    String.fromCharCode(kana.charCodeAt(0) - 0x60)).replace(/\s/g, '');
+}
+
+function renderSearchMatches() {
+  const query = normalizeSearch(search.value);
+  const matching = query ? performers.filter((option) => normalizeSearch(option.textContent).includes(query)) : [];
+  matches.replaceChildren(...matching.map((option) => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.performer = option.value;
+    button.textContent = option.textContent;
+    item.append(button);
+    return item;
+  }));
+  matches.hidden = !matching.length;
+  searchFeedback.textContent = query && !matching.length ? '該当するキャストが見つかりません。' : '';
+}
+
+function updateSchedule() {
+  const selected = currentSelection();
+  const appearances = selected ? appearancesFor(selected) : null;
   for (const session of sessions) {
-    session.hidden = Boolean(matching && !matching.includes(session.id));
-    if (session.hidden) session.open = false;
+    const row = session.closest('.session-row');
+    row.hidden = Boolean(appearances && !appearances.includes(session.id));
+    if (row.hidden) session.open = false;
   }
-  for (const day of scheduleDays) day.hidden = day.querySelector('.session:not([hidden])') === null;
-  scheduleList.hidden = matching?.length === 0;
-  filterResult.textContent = !matching ? '' : matching.length
-    ? `${matching.length}ステージを表示中`
-    : '出演回は後日発表します。';
+  for (const day of scheduleDays) day.hidden = !day.querySelector('.session-row:not([hidden])');
+  scheduleList.hidden = appearances?.length === 0;
+  reset.hidden = !selected;
+  if (!selected) {
+    filterResult.textContent = '';
+  } else if (!appearances.length) {
+    const pending = selected.value.startsWith('ensemble:') ? '個別の出演回は案内されていません。' : '出演回 Coming soon';
+    filterResult.textContent = `${selected.dataset.name}　${pending}`;
+  } else {
+    filterResult.textContent = `${selected.dataset.name}　${appearances.length === sessions.length ? '全8セッション出演' : `${appearances.length}回の出演を表示`}`;
+  }
 }
 
-function readScheduleSelection() {
-  if (!performerFilter) return;
-  performerFilter.value = new URLSearchParams(location.search).get('performer') ?? '';
-  if (performerFilter.selectedIndex === -1) performerFilter.value = '';
-  updateScheduleFilter();
+function updateTicket() {
+  const id = new URLSearchParams(location.search).get('session');
+  const session = sessions.find((entry) => entry.id === id);
+  const selected = currentSelection();
+  ticketSelection.hidden = !session;
+  if (!session) return;
+  ticketSession.textContent = session.dataset.label;
+  ticketBack.hash = session.id;
+  const confirmed = selected && appearancesFor(selected).includes(id);
+  ticketPerformer.hidden = !confirmed;
+  ticketPerformer.textContent = confirmed ? `出演キャスト　${selected.dataset.name}` : '';
 }
 
-function writeScheduleSelection(performer, hash, replace = false) {
+function writeSelection({ performer, session, hash }, replace = false) {
   const url = new URL(location.href);
-  if (performer) url.searchParams.set('performer', performer);
-  else url.searchParams.delete('performer');
-  url.hash = hash;
+  if (performer !== undefined) {
+    if (performer) url.searchParams.set('performer', performer);
+    else url.searchParams.delete('performer');
+  }
+  if (session !== undefined) {
+    if (session) url.searchParams.set('session', session);
+    else url.searchParams.delete('session');
+  }
+  if (hash !== undefined) url.hash = hash;
   if (url.href !== location.href) {
     if (replace) history.replaceState(null, '', url);
     else history.pushState(null, '', url);
   }
 }
 
-if (performerFilter) {
-  performerFilter.closest('.schedule-filter').hidden = false;
-  performerFilter.addEventListener('change', () => {
-    writeScheduleSelection(performerFilter.value, '#schedule', true);
-    updateScheduleFilter();
-  });
-  readScheduleSelection();
+function applyPerformer(id) {
+  performerFilter.value = id;
+  if (performerFilter.selectedIndex === -1) performerFilter.value = '';
+  search.value = '';
+  renderSearchMatches();
+  updateSchedule();
+  updateTicket();
 }
+
+function choosePerformer(id) {
+  writeSelection({ performer: id, session: '', hash: '#schedule' });
+  applyPerformer(id);
+}
+
+performerFilter.closest('.schedule-filter').hidden = false;
+performerFilter.addEventListener('change', () => choosePerformer(performerFilter.value));
+reset.addEventListener('click', () => {
+  choosePerformer('');
+  search.focus({ preventScroll: true });
+});
+search.addEventListener('input', renderSearchMatches);
+search.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.isComposing && matches.children.length === 1) {
+    matches.querySelector('button').click();
+  }
+});
+matches.addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-performer]');
+  if (!button) return;
+  choosePerformer(button.dataset.performer);
+  performerFilter.focus({ preventScroll: true });
+});
 
 function goToCastOrSession(id, focus) {
   const target = document.getElementById(id);
   let destination = target;
   if (target?.matches('details.session')) {
-    if (target.hidden && performerFilter) {
-      performerFilter.value = '';
-      writeScheduleSelection('', location.hash, true);
-      updateScheduleFilter();
+    if (target.closest('.session-row').hidden) {
+      writeSelection({ performer: '' }, true);
+      applyPerformer('');
     }
     for (const session of sessions) if (session !== target) session.open = false;
     target.open = true;
@@ -116,59 +197,67 @@ function goToCastOrSession(id, focus) {
   destination.scrollIntoView({ block: 'start' });
 }
 
+function anchorId(hash) {
+  try {
+    return decodeURIComponent(hash.slice(1));
+  } catch {
+    return '';
+  }
+}
+
 function syncHash() {
-  goToCastOrSession(location.hash.slice(1), false);
+  goToCastOrSession(anchorId(location.hash), false);
+}
+
+function restoreSelection() {
+  applyPerformer(new URLSearchParams(location.search).get('performer') ?? '');
 }
 
 window.addEventListener('hashchange', syncHash);
 window.addEventListener('popstate', () => {
-  readScheduleSelection();
+  restoreSelection();
   syncHash();
 });
+restoreSelection();
 if (location.hash) requestAnimationFrame(syncHash);
 
-if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-  const materialize = new IntersectionObserver((entries, observer) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.parentElement.classList.add('ideal-materializing');
-      observer.unobserve(entry.target);
-    }
-  }, { rootMargin: '-72px 0px -78px', threshold: .5 });
-  for (const connection of document.querySelectorAll('.ideal-connection')) materialize.observe(connection);
-}
-
 document.addEventListener('click', (event) => {
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const link = event.target.closest('a.cast-portrait-link, a[href^="#"]');
-  const target = link && document.getElementById(link.hash.slice(1));
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest('a.cast-performer-link, a[href^="#"]');
+  const id = link && anchorId(link.hash);
+  const target = id && document.getElementById(id);
   if (!target) return;
-  if (link.matches('.cast-portrait-link') && performerFilter) {
+  if (link.matches('.cast-performer-link')) {
     event.preventDefault();
-    const performer = new URL(link.href).searchParams.get('performer');
-    writeScheduleSelection(performer, link.hash);
-    readScheduleSelection();
+    choosePerformer(new URL(link.href).searchParams.get('performer'));
     focusSection(target);
     target.scrollIntoView({ block: 'start' });
     return;
   }
-  if (link.matches('.hero-cta, .header-cta, .invitation-cta, .cast-schedule-link, .booking-shortcuts a, .mobile-cta a')) {
+  if (link.matches('.session-ticket-link')) {
+    event.preventDefault();
+    writeSelection({ session: link.dataset.session, hash: link.hash });
+    updateTicket();
+    focusSection(target);
+    target.scrollIntoView({ block: 'start' });
+    return;
+  }
+  if (link.matches('.hero-cta, .hero-ticket-link, .header-cta, .invitation-cta, .cast-schedule-link, .booking-shortcuts a, .mobile-cta a')) {
     requestAnimationFrame(() => focusSection(target));
     return;
   }
   if (!target.matches('details.session, .performer')) return;
   event.preventDefault();
-  if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-  goToCastOrSession(link.hash.slice(1), true);
+  writeSelection({ hash: link.hash });
+  goToCastOrSession(id, true);
 });
 
 for (const session of sessions) {
   session.querySelector('summary').addEventListener('click', () => {
-    const hash = session.open ? '#schedule' : '#' + session.id;
     if (!session.open) {
       for (const other of sessions) if (other !== session) other.open = false;
     }
-    if (location.hash !== hash) history.pushState(null, '', hash);
+    writeSelection({ hash: session.open ? '#schedule' : '#' + session.id });
   });
 }
 

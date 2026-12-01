@@ -1,71 +1,89 @@
 export const castNumberLabel = (number) => String(number).padStart(2, '0');
+export const sessionId = (number) => `session-${castNumberLabel(number)}`;
 
-const reading = (number, name, { photo = true, sessions = [] } = {}) => ({ number, name, photo, sessions });
+// Existing public IDs are permanent. Portrait numbers follow the current billing order.
+const reading = (id, number, name, rounds, { photo = true, affiliation } = {}) => ({
+  id, number, name, photo, affiliation, sessions: rounds.map(sessionId),
+});
+const unannounced = (...rounds) => ({ name: 'Coming soon', sessions: rounds.map(sessionId) });
 
-export const characters = [
-  { name: '城咲華恋', note: 'プリンセスに憧れる大学生', ideal: 'プレミアム・プリンセス',
-    reading: [reading(1, '小田柚葉'), reading(2, 'モモコグミカンパニー')] },
-  { name: '小園ゆめか', ideal: 'マジカル・ドリーム',
-    reading: [reading(3, '七瀬つむぎ'), reading(4, '鈴原希実')] },
-  { name: '成田ゆき', ideal: 'オリーブ・ローザ',
-    reading: [reading(5, '宮沢小春'), reading(6, '秋本帆華')] },
-  { name: '川田希美', ideal: 'セバス・チュン',
-    reading: [reading(7, '山崎エリイ'), reading(8, 'Hanon')] },
-  { name: '霧谷あさひ', ideal: 'パーフェクト・ティーチング',
-    reading: [reading(9, '鳴海まい'), reading(10, '百瀬帆南')] },
-  { name: '蒼井沙良', ideal: 'プレイブ・ガール',
-    reading: [reading(11, '岡田奈々'), reading(12, '小山百代')] },
-  { name: '新川未央', ideal: 'パワー・ディレクション',
-    reading: [reading(13, '阿部寿世'), reading(14, '吉武千颯')] },
-  { name: '田上梨乃', ideal: 'スティール・ボディ',
-    reading: [reading(15, '日向しおん'), reading(16, '堺萌香')] },
-  { name: '森野真礼', ideal: 'てんや鶴姫',
-    reading: [reading(17, '門林有羽')] },
-  { name: '葛城久代', ideal: 'お京の卵殻',
-    reading: [reading(18, '小森結梨')] },
-  { name: '佐竹夜酔', ideal: 'ランドリー・スコッチ',
-    reading: [reading(19, '日高里緒', { photo: false }), reading(20, '夏目綾')] },
-  { name: '小暮愛', ideal: 'グロップ・グライダー',
-    reading: [reading(21, '関口理咲'), reading(22, '相良茉優')] },
-  { name: '下坂咲子', ideal: 'ポッピングツアー',
-    reading: [reading(23, '那華喜シイナ'), reading(24, '三木谷奈々')] },
-  { name: '郡花奏', ideal: 'バーニング・スプーン',
-    reading: [reading(25, '坂野愛羽'), reading(26, '原田彩楓')] },
-  { name: '但馬小夏', ideal: 'フレミング・ビバレッジ',
-    reading: [reading(27, '長澤茉里奈')] },
-  { name: '太田梨香子',
-    reading: [reading(28, '高畑結希'), reading(29, '今村美月')] },
-  { name: '吉澤隆司', note: '「アイディール・セミナー」創始者',
-    reading: [reading(30, '森田桐矢'), reading(31, '濱健人'), reading(32, '堂島颯人')] },
+export const readingGroups = [
+  { roles: [
+    { name: "城咲華恋", previewIdeal: "プレミアム・プリンセス", note: "プリンセスに憧れる大学生",
+      reading: [reading("reading-02", 1, "モモコグミカンパニー", [3,4,7,8]), reading("reading-01", 2, "小田柚葉", [1,2,5,6], { affiliation: "Girls²" })] },
+    { name: "蒼井沙良", previewIdeal: "プレイブ・ガール",
+      reading: [reading("reading-11", 3, "岡田奈々", [1,2,3,4]), reading("reading-12", 4, "小山百代", [5,6,7,8])] },
+  ] },
+  { label: "アイディール・サークル", roles: [
+    { name: "小園ゆめか", previewIdeal: "マジカル・ドリーム",
+      reading: [reading("reading-04", 5, "鈴原希実", [5,6]), reading("reading-03", 6, "七瀬つむぎ", [1,2,3,4,7,8])] },
+    { name: "川田希美", previewIdeal: "セバス・チュン",
+      reading: [reading("reading-07", 7, "山崎エリイ", [1,2,7,8]), reading("reading-08", 8, "Hanon", [3,4,5,6])] },
+    { name: "成田ゆき", previewIdeal: "オリーブ・ローザ",
+      reading: [reading("reading-06", 9, "秋本帆華", [3,4,7,8]), reading("reading-05", 10, "宮沢小春", [1,2,5,6])] },
+    { name: "霧谷あさひ", previewIdeal: "パーフェクト・ティーチング",
+      reading: [reading("reading-10", 11, "百瀬帆南", [2,7,8]), reading("reading-09", 12, "鳴海まい", [1,3,4,5,6])] },
+  ] },
+  { label: "アイディール・同好会", roles: [
+    { name: "新川未央", previewIdeal: "パワー・ディレクション",
+      reading: [reading("reading-14", 13, "吉武千颯", [2,3,4]), reading("reading-13", 14, "阿部寿世", [1,5,6,7,8])] },
+    { name: "田上梨乃", previewIdeal: "スティール・ボディ",
+      reading: [reading("reading-16", 15, "堺萌香", [3,4,5,6,7,8]), reading("reading-15", 16, "日向しおん", [1,2], { affiliation: "点染テンセイ少女。" })] },
+    { name: "森野真礼", previewIdeal: "てんや鶴姫",
+      reading: [reading("reading-17", 17, "門林有羽", [], { affiliation: "SUPER☆GiRLS" }), unannounced()] },
+  ] },
+  { label: "アイディール・友の会", roles: [
+    { name: "葛城久代", previewIdeal: "お京の卵殻",
+      reading: [reading("reading-18", 18, "小森結梨", [1,3,4]), unannounced()] },
+    { name: "佐竹夜酔", previewIdeal: "ランドリー・スコッチ",
+      reading: [reading("reading-19", 19, "日高里緒", [1,3,5], { affiliation: "まねきケチャ", photo: false }), reading("reading-20", 20, "夏目綾", [2,4,6,7,8])] },
+  ] },
+  { label: "アイディール・ジェネレーションズ", roles: [
+    { name: "小暮愛", previewIdeal: "グロップ・グライダー",
+      reading: [reading("reading-21", 21, "関口理咲", [1,2,3,4]), reading("reading-22", 22, "相良茉優", [5,6,7,8])] },
+    { name: "下坂咲子", previewIdeal: "ポッピングツアー",
+      reading: [reading("reading-24", 23, "三木谷奈々", [3,4,5,6,7,8]), reading("reading-23", 24, "那華喜シイナ", [1,2], { affiliation: "点染テンセイ少女。" })] },
+    { name: "郡花奏", previewIdeal: "バーニング・スプーン",
+      reading: [reading("reading-25", 25, "坂野愛羽", [1,3,4]), unannounced(2, 5, 6, 7, 8)] },
+    { name: "但馬小夏", previewIdeal: "フレミング・ビバレッジ",
+      reading: [reading("reading-27", 26, "長澤茉里奈", []), unannounced()] },
+    { name: "太田梨香子",
+      reading: [reading("reading-28", 27, "高畑結希", [1,2,7,8]), reading("reading-29", 28, "今村美月", [3,4,5,6])] },
+  ] },
+  { roles: [
+    { name: "吉澤隆司", note: "「アイディール・セミナー」創始者",
+      reading: [reading("reading-32", 29, "堂島颯人", [7,8]), reading("reading-31", 30, "濱健人", [2,5,6]), reading("reading-30", 31, "森田桐矢", [1,3,4])] },
+  ] },
 ];
 
 // ACTORは全セッションに出演する。
 export const actors = [
-  { number: 33, name: '石原美沙紀', role: 'プレミアム・プリンセス', affiliation: 'おとな小学生' },
-  { number: 34, name: '山岸理子', role: 'マジカル・ドリーム' },
-  { number: 35, name: '篠原望', role: 'オリーブ・ローザ' },
-  { number: 36, name: '高田舟', role: 'セバス・チュン' },
-  { number: 37, name: '三田美吹', role: 'パーフェクト・ティーチング' },
-  { number: 38, name: '石井萌々果', role: 'プレイブ・ガール' },
-  { number: 39, name: '花塚廉太郎', role: 'パワー・ディレクション', affiliation: 'おとな小学生' },
-  { number: 40, name: '結城りな', role: 'スティール・ボディ' },
-  { number: 41, name: '神志那結衣', role: 'てんや鶴姫' },
-  { number: 42, name: '加藤光大', role: 'お京の卵殻' },
-  { number: 43, name: '大橋篤', role: 'ランドリー・スコッチ' },
-  { number: 44, name: '小山内花凜', role: 'グロップ・グライダー' },
-  { number: 45, name: '古仲可奈', role: 'ポッピングツアー' },
-  { number: 46, name: '城崎桃華', role: 'バーニング・スプーン' },
-  { number: 47, name: '村星りじゅ', role: 'フレミング・ビバレッジ' },
+  { number: 32, name: "石原美沙紀", role: "プレミアム・プリンセス", affiliation: "おとな小学生" },
+  { number: 33, name: "石井萌々果", role: "プレイブ・ガール" },
+  { number: 34, name: "山岸理子", role: "マジカル・ドリーム" },
+  { number: 35, name: "神志那結衣", role: "てんや鶴姫" },
+  { number: 36, name: "三田美吹", role: "パーフェクト・ティーチング" },
+  { number: 37, name: "篠原望", role: "オリーブ・ローザ" },
+  { number: 38, name: "小山内花凜", role: "グロップ・グライダー" },
+  { number: 39, name: "城崎桃華", role: "バーニング・スプーン" },
+  { number: 40, name: "古仲可奈", role: "ポッピングツアー" },
+  { number: 41, name: "村星りじゅ", role: "フレミング・ビバレッジ" },
+  { number: 42, name: "結城りな", role: "スティール・ボディ" },
+  { number: 43, name: "高田舟", role: "セバス・チュン" },
+  { number: 44, name: "大橋篤", role: "ランドリー・スコッチ" },
+  { number: 45, name: "加藤光大", role: "お京の卵殻" },
+  { number: 46, name: "花塚廉太郎", role: "パワー・ディレクション", affiliation: "おとな小学生" },
 ];
 
 export const ensemble = [
-  { number: 48, name: '橋爪亮磨' },
-  { number: 49, name: '吉岡臣' },
-  { number: 50, name: '鈴木南' },
-  { number: 51, name: '泉田佑大' },
-  { number: 52, name: '桃原華恋' },
-  { number: 53, name: '森山真衣' },
-  { number: 54, name: '溝渕智都' },
+  { number: 47, name: "橋爪亮磨" },
+  { number: 48, name: "吉岡臣" },
+  { number: 49, name: "鈴木南" },
+  { number: 50, name: "泉田佑大" },
+  { number: 51, name: "星野美夢", affiliation: "おとな小学生" },
+  { number: 52, name: "桃原華恋" },
+  { number: 53, name: "森山真衣" },
+  { number: 54, name: "溝渕智都" },
 ];
 
 export const sessions = [
@@ -79,7 +97,7 @@ export const sessions = [
   { id: 'session-08', date: '2027-01-31', time: '16:30' },
 ];
 
-export const sales = { status: 'pending', url: 'https://www.confetti-web.com/@/otonapro-74' };
+export const sales = { status: 'pending', url: null };
 
 const photo = '非売品キャスト別2L版ブロマイド1枚。公演回ごとに絵柄が異なり、各キャストの出演回数分をご用意します。';
 const ensemblePhoto = 'ENSEMBLEを応援キャストに選んだ場合は、選択キャストのシングルショットチェキ（全8種）となります。';
@@ -90,11 +108,11 @@ export const fares = [
     photo, 'ブロマイドの種類はS席特典と同じです。', ensemblePhoto,
   ] },
   { name: 'S席', price: 12500, highlights: ['前方列保証', '特別ライセンスPASS', '2L版ブロマイド1枚'], details: [
-    '前方列保証。', '「アイディール・セミナー」特別ライセンスPASS。', photo, ensemblePhoto,
+    '前方列保証。', '「アイディール・サークル」特別ライセンスPASS。', photo, ensemblePhoto,
   ] },
   { name: 'VIP', price: 37777, fullName: 'スペシャルセッションアイディールプラクティックVIPシート', highlights: ['最前中央席・各回8席限定', '開演前舞台ツアー・集合写真撮影'], details: [
     '最前中央席。各公演8席限定。',
-    '「アイディール・セミナー」特別ライセンスPASS。',
+    '「アイディール・サークル」特別ライセンスPASS。',
     photo + ' ブロマイドの種類はS席特典と同じです。',
     '公演パンフレット。',
     '開演前舞台ツアー。',
