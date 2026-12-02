@@ -15,11 +15,33 @@ const flyer = document.getElementById('flyer');
 const flyerDialog = document.querySelector('.flyer-dialog');
 
 if (typeof flyerDialog?.showModal === 'function') {
-  for (const link of document.querySelectorAll('[data-flyer-open]')) {
+  const links = [...flyer.querySelectorAll('[data-flyer-open]')];
+  const sides = [...flyerDialog.querySelectorAll('[data-flyer-side]')];
+  const image = flyerDialog.querySelector('img');
+  const imageFile = flyerDialog.querySelector('a');
+
+  function showFlyerSide(link) {
+    image.alt = link.querySelector('img').alt;
+    image.width = Number(link.dataset.width);
+    image.height = Number(link.dataset.height);
+    image.src = link.href;
+    imageFile.href = link.href;
+    for (const side of sides) {
+      side.setAttribute('aria-pressed', String(side.dataset.flyerSide === link.dataset.flyerOpen));
+    }
+  }
+
+  for (const link of links) {
     link.addEventListener('click', (event) => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
+      showFlyerSide(link);
       flyerDialog.showModal();
+    });
+  }
+  for (const side of sides) {
+    side.addEventListener('click', () => {
+      showFlyerSide(links.find((link) => link.dataset.flyerOpen === side.dataset.flyerSide));
     });
   }
   flyerDialog.addEventListener('click', (event) => {

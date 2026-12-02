@@ -225,19 +225,22 @@ summary { cursor: pointer; }
 .invitation-cta { margin: 24px 0 0 7px; min-height: 48px; }
 
 .flyer { background: radial-gradient(ellipse at 72% 50%, #fdd1eb, #fff3fa 63%); }
-.flyer-inner { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: clamp(18px, 7vw, 100px); max-width: 930px; align-items: center; }
-.flyer-copy .section-title { display: grid; gap: 7px; }
-.flyer-copy .section-title small { font-size: 1rem; }
-.flyer-copy .button { margin: 22px 0 0 7px; }
-.flyer-image { display: block; width: min(100%, 454px); margin: 0 auto; padding: clamp(5px, 1vw, 11px); background: #fff; border: 1px solid #6d2750; box-shadow: 7px 8px 0 #d77bad; }
-.flyer-image img { width: 100%; }
+.flyer-inner { display: grid; gap: clamp(16px, 3vw, 28px); max-width: 840px; }
+.flyer-inner .section-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px 11px; }
+.flyer-inner .section-title small { font-size: 1rem; }
+.flyer-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 4vw, 34px); padding: 0 7px 8px 0; }
+.flyer-image { display: grid; grid-template-rows: 1fr auto; padding: clamp(5px, 1vw, 11px); background: #fff; border: 1px solid #6d2750; box-shadow: 7px 8px 0 #d77bad; color: #6d2750; text-decoration: none; }
+.flyer-image img { width: 100%; height: auto; }
+.flyer-image span { padding-top: 5px; text-align: center; font-size: .875rem; font-weight: 700; }
 .flyer-image:hover { box-shadow: 7px 8px 0 var(--dark-pink); }
 .flyer-dialog { padding: 0; border: 0; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); background: var(--black); color: #fff; overflow: auto; }
 .flyer-dialog::backdrop { background: #100812d9; }
 .flyer-dialog img { width: auto; max-width: 100%; max-height: calc(100dvh - 80px); object-fit: contain; margin-inline: auto; }
-.flyer-tools { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 8px; background: var(--black); }
-.flyer-tools a, .flyer-tools button { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 8px; font-size: .875rem; }
-.flyer-tools button { cursor: pointer; border: 1px solid #ffb5dd; padding-inline: 14px; background: var(--dark-pink); }
+.flyer-tools { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; padding: 4px; background: var(--black); }
+.flyer-sides { display: flex; gap: 4px; }
+.flyer-tools a, .flyer-tools button { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 6px; font-size: .875rem; white-space: nowrap; }
+.flyer-tools button { cursor: pointer; min-width: 44px; justify-content: center; border: 1px solid #ffb5dd; background: transparent; }
+.flyer-tools button:is([aria-pressed="true"], [type="submit"]) { background: var(--dark-pink); }
 .flyer-tools :focus-visible { outline-color: #ffa8d6; }
 body:has(.flyer-dialog[open]) { overflow: hidden; }
 body:has(.flyer-dialog[open]) .mobile-cta { display: none; }
@@ -587,10 +590,6 @@ body:has(.flyer-dialog[open]) .mobile-cta { display: none; }
   .invitation-message { grid-template-columns: 1fr; gap: 20px; margin-top: 14px; }
   .invitation-headline { font-size: clamp(29px, 8.2vw, 47px); }
   .invitation-copy { padding-inline-start: 0; border-inline-start: 0; }
-  .flyer-inner { grid-template-columns: 1fr; }
-  .flyer-copy .section-title { display: flex; align-items: baseline; gap: 7px 11px; }
-  .flyer-image { grid-row: 2; width: min(96%, 392px); margin-inline: auto; }
-  .flyer-copy .button { margin-top: 13px; }
   .section-head { gap: 8px; margin-bottom: 11px; }
   .section-title { font-size: clamp(33px, 8.8vw, 51px); }
   .chip { min-height: 37px; padding-inline: 8px; }

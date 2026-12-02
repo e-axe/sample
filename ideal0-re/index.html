@@ -15,8 +15,8 @@
   <meta property="og:image:alt" content="作品の公式ロゴとピンクの衣装をまとった二人のキャラクター">
   <meta property="og:url" content="https://e-axe.github.io/sample/ideal0-re/">
   <link rel="icon" href="./assets/icon.png" type="image/png">
-  <link rel="stylesheet" href="./site.css?v=20261202-1">
-  <script type="module" src="./site.mjs?v=20261128-11"></script>
+  <link rel="stylesheet" href="./site.css?v=20261202-2">
+  <script type="module" src="./site.mjs?v=20261202-2"></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">本文へ移動</a>
@@ -536,20 +536,28 @@
 
     <section class="section flyer" id="flyer" aria-labelledby="flyer-title">
       <div class="shell flyer-inner">
-        <div class="flyer-copy">
-          <h2 class="section-title" id="flyer-title"><span lang="en">FLYER</span><small>公式フライヤー</small></h2>
-          <a class="button ribbon button-pink" href="./assets/official-flyer.webp" data-flyer-open>フライヤーを拡大する</a>
+        <h2 class="section-title" id="flyer-title"><span lang="en">FLYER</span><small>公式フライヤー</small></h2>
+        <div class="flyer-gallery">
+          <a class="flyer-image" href="./assets/official-flyer.webp?v=20261202" data-flyer-open="front" data-width="2551" data-height="3579">
+            <img src="./assets/official-flyer-front-preview.webp" width="800" height="1122" loading="lazy" decoding="async" alt="公式フライヤー表面。作品ロゴと公演イラスト">
+            <span>表面を拡大</span>
+          </a>
+          <a class="flyer-image" href="./assets/official-flyer-back.webp" data-flyer-open="back" data-width="2828" data-height="4000">
+            <img src="./assets/official-flyer-back-preview.webp" width="800" height="1132" loading="lazy" decoding="async" alt="公式フライヤー裏面。出演者・公演日程・チケットのご案内">
+            <span>裏面を拡大</span>
+          </a>
         </div>
-        <a class="flyer-image" href="./assets/official-flyer.webp" data-flyer-open>
-          <img src="./assets/official-flyer.webp" width="1095" height="1536" loading="lazy" decoding="async" alt="アイディール・セミナー/Prologue session-Replay- 公式フライヤーを拡大">
-        </a>
       </div>
       <dialog class="flyer-dialog" aria-label="公式フライヤーの拡大表示">
         <form class="flyer-tools" method="dialog">
-          <a href="./assets/official-flyer.webp">画像ファイルを開く</a>
+          <div class="flyer-sides" role="group" aria-label="表示する面">
+            <button type="button" data-flyer-side="front" aria-pressed="true">表面</button>
+            <button type="button" data-flyer-side="back" aria-pressed="false">裏面</button>
+          </div>
+          <a href="./assets/official-flyer.webp?v=20261202">画像ファイルを開く</a>
           <button type="submit" autofocus>閉じる</button>
         </form>
-        <img src="./assets/official-flyer.webp" width="1095" height="1536" loading="lazy" decoding="async" alt="アイディール・セミナー/Prologue session-Replay- 公式フライヤー">
+        <img src="./assets/official-flyer.webp?v=20261202" width="2551" height="3579" loading="lazy" decoding="async" alt="公式フライヤー表面。作品ロゴと公演イラスト">
       </dialog>
     </section>
 
