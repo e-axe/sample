@@ -10,8 +10,8 @@ const unannounced = (...rounds) => ({ name: 'Coming soon', sessions: rounds.map(
 export const readingGroups = [
   { roles: [
     { name: "城咲華恋", idealRole: "プレミアム・プリンセス", note: "プリンセスに憧れる大学生",
-      reading: [reading("reading-02", 1, "モモコグミカンパニー", [3,4,7,8]), reading("reading-01", 2, "小田柚葉", [1,2,5,6], { affiliation: "Girls²" })] },
-    { name: "蒼井沙良", idealRole: "ブレイブ・ガール",
+      reading: [reading("reading-02", 1, "モモコグミカンパニー", [1,7,8]), reading("reading-01", 2, "小田柚葉", [2,3,4,5,6], { affiliation: "Girls²" })] },
+    { name: "蒼井沙良", idealRole: "ブレイブ・ガール", note: "アイディール・同好会",
       reading: [reading("reading-11", 3, "岡田奈々", [1,2,3,4]), reading("reading-12", 4, "小山百代", [5,6,7,8])] },
   ] },
   { label: "アイディール・サークル", roles: [
@@ -34,9 +34,9 @@ export const readingGroups = [
   ] },
   { label: "アイディール・友の会", roles: [
     { name: "葛城久代", idealRole: "てんや鶴姫",
-      reading: [reading("reading-18", 18, "小森結梨", [1,3,4]), unannounced()] },
+      reading: [reading("reading-18", 18, "小森結梨", [2,5,6]), unannounced()] },
     { name: "佐竹夜酔", idealRole: "お京の卵殻",
-      reading: [reading("reading-19", 19, "日高里緒", [1,3,5], { affiliation: "まねきケチャ", photo: false }), reading("reading-20", 20, "夏目綾", [2,4,6,7,8])] },
+      reading: [reading("reading-19", 19, "日高里緒", [1,3,5], { affiliation: "まねきケチャ" }), reading("reading-20", 20, "夏目綾", [2,4,6,7,8])] },
   ] },
   { label: "アイディール・ジェネレーションズ", roles: [
     { name: "小暮愛", idealRole: "ランドリー・スコッチ",
