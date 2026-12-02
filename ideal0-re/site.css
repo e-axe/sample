@@ -249,6 +249,8 @@ body:has(.flyer-dialog[open]) .mobile-cta { display: none; }
   --cast-portrait-size: clamp(101px, 15.6vw, 176px);
   --portrait-caption-size: clamp(.9rem, 1.55vw, 1.15rem);
   --portrait-affiliation-size: clamp(.6875rem, 1.2vw, .8125rem);
+  --appearance-gap: 4px;
+  --appearance-line-height: 1.25rem;
   position: relative; border-block: 1px solid #eab1d2; background: linear-gradient(#fce5f3, #fff8fc 55%, #ffeafa);
 }
 .section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 13px 22px; margin-bottom: 17px; }
@@ -367,6 +369,13 @@ body:has(.flyer-dialog[open]) .mobile-cta { display: none; }
   margin-block-start: .18em; color: var(--muted); font: 600 var(--portrait-affiliation-size)/1.4 var(--body);
   white-space: nowrap;
 }
+.performer-appearance {
+  max-width: 100%; margin-block-start: var(--appearance-gap); padding-inline: .48em;
+  color: var(--dark-pink); background: #f8dced; border-radius: 4px;
+  font: 800 .6875rem/var(--appearance-line-height) var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.performer-appearance-pending { color: var(--muted); background: #f3e7ee; }
 
 .booking { background: radial-gradient(ellipse at 48% 20%, #fff2fa 8%, #fce3f6 100%); }
 .booking-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
@@ -393,8 +402,7 @@ body:has(.flyer-dialog[open]) .mobile-cta { display: none; }
 }
 .schedule-results { margin-top: 5px; font-size: .875rem; color: var(--dark-pink); font-weight: 800; }
 .schedule-results:empty { margin-top: 0; }
-.panel-note { margin-top: 8px; text-align: center; font-size: 13px; font-weight: 900; }
-.panel-note a { color: var(--dark-pink); text-underline-offset: 3px; display: inline-flex; min-height: 42px; align-items: center; }
+.panel-note { margin-top: 8px; color: var(--dark-pink); text-align: center; font-size: 13px; font-weight: 900; }
 .schedule-list { background: #fce0f2; border: 1px solid var(--line); border-radius: 9px; overflow: clip; }
 .day-row { --day-label-width: clamp(78px, 13vw, 120px); position: relative; display: grid; grid-template-columns: var(--day-label-width) minmax(0, 1fr); min-height: 51px; padding: 3px 9px; }
 .day-row + .day-row { border-top: 1px solid #e58dc3; }
@@ -515,12 +523,12 @@ body:has(.flyer-dialog[open]) .mobile-cta { display: none; }
   .ideal-connection::before { inset-inline-start: -9px; }
   .shared-ideal {
     /* Center on the reading portraits, accounting for the caption under each one. */
-    --reading-caption-height: calc(1.35 * var(--portrait-caption-size));
+    --reading-caption-height: calc(1.35 * var(--portrait-caption-size) + var(--reading-affiliation-height, 0px) + var(--appearance-gap) + var(--appearance-line-height));
     --reading-center-offset: calc(-.5 * (var(--portrait-caption-gap) + var(--reading-caption-height)));
     --connection-color: #c65e94;
     --role-title-gap: 12px;
   }
-  .shared-ideal:has(.reading-side .performer-affiliation) { --reading-caption-height: calc(2.7 * var(--portrait-caption-size)); }
+  .shared-ideal:has(.reading-side .performer-affiliation) { --reading-affiliation-height: calc(1.58 * var(--portrait-affiliation-size)); }
   .shared-ideal .paired-actor { display: contents; }
   .shared-ideal .cast-role-title { min-height: 0; }
   .shared-ideal .performer-list { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; align-self: center; }
@@ -531,7 +539,7 @@ body:has(.flyer-dialog[open]) .mobile-cta { display: none; }
     justify-items: center; gap: var(--portrait-caption-gap); text-align: center;
   }
   .shared-ideal .actor-heading { grid-area: 1 / 1; align-self: end; justify-self: stretch; margin-bottom: 4px; }
-  .shared-ideal .paired-actor .cast-portrait-link { grid-row: 2; }
+  .shared-ideal .paired-actor > :is(.cast-portrait-link, .cast-portrait) { grid-row: 2; }
   .shared-ideal .paired-actor .cast-card-caption { grid-row: 3; }
   .shared-ideal .ideal-connection { margin-top: 0; }
   .shared-ideal .ideal-connection::before, .shared-ideal .ideal-spark { inset-inline-start: 7px; }

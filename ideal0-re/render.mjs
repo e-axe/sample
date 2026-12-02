@@ -1,23 +1,37 @@
 // node ideal0-re/render.mjs regenerates the matching sections of index.html.
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { actors, castNumberLabel, ensemble, fares, readingGroups, sales, sessions } from './show-data.mjs';
+import { actors, castNumberLabel, comingSoon, ensemble, fares, readingGroups, sales, sessions } from './show-data.mjs';
 
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[character]));
-const schedule = new Map(sessions.map((session) => [session.id, session]));
+const sessionNumbers = new Map(sessions.map(({ id }, index) => [id, index + 1]));
+const allAppearances = [...sessionNumbers.keys()];
 const portraitPath = (number) => `cast/ideal0-re-cast-${castNumberLabel(number)}.webp?v=20261201-2`;
+const placeholderPortraits = {
+  reading: 'cast/ideal0-re-coming-soon-a.webp',
+  actor: 'cast/ideal0-re-coming-soon-b.webp',
+};
+const rosterKey = (group, name) => `${group}:${name}`;
 const characters = readingGroups.flatMap(({ label: group, roles }) => roles.map((role) => ({ ...role, group })));
 const readingSlots = characters.flatMap(({ name: role, reading }) =>
   reading.map((person) => ({ ...person, role })));
 const readingCast = readingSlots.filter(({ id }) => id);
-const actorsByRole = new Map(actors.map((actor) => [actor.role, actor]));
+const actorCast = actors.map((actor) => {
+  const name = actor.name ?? comingSoon;
+  const announced = name !== comingSoon;
+  return {
+    ...actor, name, sessions: allAppearances,
+    id: announced ? rosterKey('actor', name) : undefined,
+    photo: announced && actor.photo !== false,
+  };
+});
+const actorsByRole = new Map(actorCast.map((actor) => [actor.role, actor]));
 const dateFormat = new Intl.DateTimeFormat('ja-JP', { weekday: 'short', timeZone: 'Asia/Tokyo' });
 const number = new Intl.NumberFormat('ja-JP');
-const rosterKey = (group, name) => `${group}:${name}`;
 
-assert.equal(schedule.size, sessions.length, 'セッションIDが重複しています');
+assert.equal(sessionNumbers.size, sessions.length, 'セッションIDが重複しています');
 const castNumbers = [...readingCast, ...actors, ...ensemble].map(({ number }) => number);
 assert.deepEqual(castNumbers, castNumbers.map((_, index) => index + 1), 'キャスト番号と掲載順が一致しません');
 assert.equal(new Set(readingCast.map(({ id }) => id)).size, readingCast.length, 'READINGのIDが重複しています');
@@ -29,11 +43,11 @@ const dateTimes = sessions.map(({ date, time }) => date + 'T' + time);
 assert.deepEqual(dateTimes, [...dateTimes].sort(), '開演時刻は昇順で登録してください');
 for (const person of readingSlots) {
   assert.equal(new Set(person.sessions).size, person.sessions.length, "出演回が重複しています");
-  for (const id of person.sessions) assert.ok(schedule.has(id), '未登録のセッション: ' + id);
+  for (const id of person.sessions) assert.ok(sessionNumbers.has(id), '未登録のセッション: ' + id);
 }
 for (const { name, sessions: appearances = [] } of ensemble) {
   assert.equal(new Set(appearances).size, appearances.length, `出演回が重複しています: ${name}`);
-  for (const id of appearances) assert.ok(schedule.has(id), `未登録のセッション: ${id}`);
+  for (const id of appearances) assert.ok(sessionNumbers.has(id), `未登録のセッション: ${id}`);
 }
 
 function dateParts(date) {
@@ -46,34 +60,50 @@ function label({ date, time }) {
   return `${month}/${day}（${weekday}） ${time}`;
 }
 
-function renderPortrait(image) {
-  const file = image ?? 'cast-avatar.svg';
-  return `<img class="cast-portrait${image ? '' : ' cast-portrait-placeholder'}" src="./assets/${escape(file)}" width="200" height="200" loading="lazy" decoding="async" alt="">`;
+function appearanceLabel(appearances) {
+  if (appearances.length === allAppearances.length) return '全セッション出演';
+
+  const numbers = appearances.map((id) => sessionNumbers.get(id)).sort((a, b) => a - b);
+  const ranges = [];
+  for (const number of numbers) {
+    const range = ranges.at(-1);
+    if (range?.end === number - 1) range.end = number;
+    else ranges.push({ start: number, end: number });
+  }
+  return `第${ranges.map(({ start, end }) => start === end ? start : `${start}〜${end}`).join('・')}回`;
 }
 
-function renderPortraitLink(image, name, id) {
-  return `<a class="cast-portrait-link" href="?performer=${encodeURIComponent(id)}#schedule" aria-label="${escape(name)}の出演日を見る">${renderPortrait(image)}</a>`;
+function renderPortrait({ id, number, name, photo }, castType) {
+  const file = photo ? portraitPath(number) : placeholderPortraits[castType];
+  const image = `<img class="cast-portrait${photo ? '' : ' cast-portrait-placeholder'}" src="./assets/${escape(file)}" width="200" height="200" loading="lazy" decoding="async" alt="">`;
+  return id
+    ? `<a class="cast-portrait-link" href="?performer=${encodeURIComponent(id)}#schedule" aria-label="${escape(name)}の出演日を見る">${image}</a>`
+    : image;
 }
 
 const credit = ({ name, affiliation }) => affiliation ? `${name}（${affiliation}）` : name;
 
-function renderCastCaption({ name, affiliation }) {
+function renderCastCaption({ name, affiliation, sessions: appearances = [] }) {
+  const nameLabel = name === comingSoon && !appearances.length
+    ? ''
+    : `<strong class="performer-name">${escape(name)}</strong>`;
   const affiliationLabel = affiliation ? `<small class="performer-affiliation">${escape(affiliation)}</small>` : '';
-  return `<div class="cast-card-caption"><strong class="performer-name">${escape(name)}</strong>${affiliationLabel}</div>`;
+  const appearance = appearances.length
+    ? `<small class="performer-appearance">${appearanceLabel(appearances)}</small>`
+    : `<small class="performer-appearance performer-appearance-pending" lang="en">${comingSoon}</small>`;
+  return `<div class="cast-card-caption">${nameLabel}${affiliationLabel}${appearance}</div>`;
 }
 
 function renderPerformer(person) {
-  const { id, number, name, photo } = person;
-  const image = photo ? portraitPath(number) : undefined;
-  const portrait = id ? renderPortraitLink(image, name, id) : renderPortrait();
-  return `<li class="performer"${id ? ` id="${escape(id)}" tabindex="-1"` : ''}>${portrait}${renderCastCaption(person)}</li>`;
+  const { id } = person;
+  return `<li class="performer"${id ? ` id="${escape(id)}" tabindex="-1"` : ''}>${renderPortrait(person, 'reading')}${renderCastCaption(person)}</li>`;
 }
 
 function renderCharacter(role) {
   const reading = `<ul class="performer-list plain-list" role="list">${role.reading.map(renderPerformer).join('')}</ul>`;
   const actor = actorsByRole.get(role.idealRole);
   const actorSide = actor
-    ? `\n                <div class="actor-side"><div class="actor-heading"><h5 class="cast-role-title"><span lang="en">ACTOR</span> <span class="ideal-label">アイディール</span></h5><p class="ideal-role"><strong class="ideal-role-name">${escape(actor.role).replaceAll('・', '・<wbr>')}</strong></p></div><div class="paired-actor">${renderPortraitLink(portraitPath(actor.number), actor.name, rosterKey('actor', actor.name))}${renderCastCaption(actor)}</div></div>`
+    ? `\n                <div class="actor-side"><div class="actor-heading"><h5 class="cast-role-title"><span lang="en">ACTOR</span> <span class="ideal-label">アイディール</span></h5><p class="ideal-role"><strong class="ideal-role-name">${escape(actor.role).replaceAll('・', '・<wbr>')}</strong></p></div><div class="paired-actor">${renderPortrait(actor, 'actor')}${renderCastCaption(actor)}</div></div>`
     : '';
   const connection = actor
     ? '\n                <span class="ideal-connection" aria-hidden="true"><span class="ideal-spark"></span></span>'
@@ -94,15 +124,9 @@ ${ensemble.map((person) => `            <li class="cast-card">${renderCastCaptio
 }
 
 function renderScheduleFilter() {
-  const allAppearances = sessions.map(({ id }) => id);
   const groups = [
     { label: 'READING', people: readingCast },
-    {
-      label: 'アイディール',
-      people: actors.map((actor) => ({
-        ...actor, id: rosterKey('actor', actor.name), sessions: allAppearances,
-      })),
-    },
+    { label: 'アイディール', people: actorCast.filter(({ id }) => id) },
     { label: 'アンサンブル', people: ensemble.map((person) => ({ ...person, id: rosterKey('ensemble', person.name), sessions: person.sessions ?? [] })) },
   ];
   const options = groups.map(({ label: groupLabel, people }) => {
@@ -132,7 +156,7 @@ function renderSchedule() {
     const { month, day, weekday } = dateParts(date);
     const dates = times.map((session) => {
       const { id, time } = session;
-      const index = sessions.indexOf(session) + 1;
+      const index = sessionNumbers.get(id);
       const lineup = readingSlots.filter(({ sessions: appearances }) => appearances.includes(id));
       const cast = lineup.length ? `<ul class="plain-list schedule-cast">${lineup.map((person) => {
         const label = `<strong>${escape(person.name)}</strong><small>${escape(person.role)}</small>`;

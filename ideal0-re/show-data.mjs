@@ -1,11 +1,12 @@
 export const castNumberLabel = (number) => String(number).padStart(2, '0');
 export const sessionId = (number) => `session-${castNumberLabel(number)}`;
+export const comingSoon = 'Coming Soon';
 
 // Existing public IDs are permanent. Portrait numbers follow the current billing order.
 const reading = (id, number, name, rounds, { photo = true, affiliation } = {}) => ({
   id, number, name, photo, affiliation, sessions: rounds.map(sessionId),
 });
-const unannounced = (...rounds) => ({ name: 'Coming soon', sessions: rounds.map(sessionId) });
+const unannounced = (...rounds) => ({ name: comingSoon, sessions: rounds.map(sessionId) });
 
 export const readingGroups = [
   { roles: [
@@ -56,7 +57,7 @@ export const readingGroups = [
   ] },
 ];
 
-// ACTORは全セッションに出演する。
+// ACTORは全セッションに出演する。キャスト未発表の場合は name を省略する。
 export const actors = [
   { number: 32, name: "石原美沙紀", role: "プレミアム・プリンセス", affiliation: "おとな小学生" },
   { number: 33, name: "石井萌々果", role: "ブレイブ・ガール" },
