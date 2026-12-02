@@ -94,9 +94,7 @@ function renderPortrait({ id, number, name, photo }, castType) {
 const credit = ({ name, affiliation }) => affiliation ? `${name}（${affiliation}）` : name;
 
 function renderCastCaption({ name, affiliation, sessions: appearances = [] }, showAppearances = true) {
-  const nameLabel = name === comingSoon && !appearances.length
-    ? ''
-    : `<strong class="performer-name">${escape(name)}</strong>`;
+  const nameLabel = `<strong class="performer-name">${escape(name)}</strong>`;
   const affiliationLabel = affiliation ? `<small class="performer-affiliation">${escape(affiliation)}</small>` : '';
   const appearance = appearances.length
     ? `<small class="performer-appearance">${appearanceLabel(appearances)}</small>`
