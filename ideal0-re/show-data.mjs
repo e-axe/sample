@@ -76,17 +76,6 @@ export const actors = [
   { number: 46, name: "花塚廉太郎", role: "パワー・ディレクション", affiliation: "おとな小学生" },
 ];
 
-export const ensemble = [
-  { number: 47, name: "橋爪亮磨" },
-  { number: 48, name: "吉岡臣" },
-  { number: 49, name: "鈴木南" },
-  { number: 50, name: "泉田佑大" },
-  { number: 51, name: "星野美夢", affiliation: "おとな小学生" },
-  { number: 52, name: "桃原華恋" },
-  { number: 53, name: "森山真衣" },
-  { number: 54, name: "溝渕智都" },
-];
-
 export const sessions = [
   { id: 'session-01', date: '2027-01-27', time: '18:30' },
   { id: 'session-02', date: '2027-01-28', time: '18:30' },
@@ -99,6 +88,18 @@ export const sessions = [
 ];
 
 export const sales = { status: 'pending', url: null };
+
+const allSessions = sessions.map(({ id }) => id);
+export const ensemble = [
+  { number: 47, name: "橋爪亮磨" },
+  { number: 48, name: "吉岡臣" },
+  { number: 49, name: "鈴木南" },
+  { number: 50, name: "泉田佑大" },
+  { number: 51, name: "星野美夢", affiliation: "おとな小学生" },
+  { number: 52, name: "桃原華恋" },
+  { number: 53, name: "森山真衣" },
+  { number: 54, name: "溝渕智都" },
+].map(person => ({ sessions: allSessions, ...person }));
 
 const photo = '非売品キャスト別2L版ブロマイド1枚。公演回ごとに絵柄が異なり、各キャストの出演回数分をご用意します。';
 const ensemblePhoto = 'ENSEMBLEを応援キャストに選んだ場合は、選択キャストのシングルショットチェキ（全8種）となります。';
