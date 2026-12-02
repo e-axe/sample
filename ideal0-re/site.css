@@ -373,7 +373,7 @@ body:has(.flyer-dialog[open]) .mobile-cta { display: none; }
   max-width: 100%; margin-block-start: var(--appearance-gap); padding-inline: .48em;
   color: var(--dark-pink); background: #f8dced; border-radius: 4px;
   font: 800 .6875rem/var(--appearance-line-height) var(--body);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .performer-appearance-pending { color: var(--muted); background: #f3e7ee; }
 

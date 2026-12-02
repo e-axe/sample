@@ -63,14 +63,24 @@ function label({ date, time }) {
 function appearanceLabel(appearances) {
   if (appearances.length === allAppearances.length) return '全セッション出演';
 
-  const numbers = appearances.map((id) => sessionNumbers.get(id)).sort((a, b) => a - b);
-  const ranges = [];
-  for (const number of numbers) {
-    const range = ranges.at(-1);
-    if (range?.end === number - 1) range.end = number;
-    else ranges.push({ start: number, end: number });
+  const dates = new Set(sessions.filter(({ id }) => appearances.includes(id)).map(({ date }) => date));
+  const months = new Map();
+  for (const date of dates) {
+    const month = date.slice(0, 7);
+    if (!months.has(month)) months.set(month, []);
+    months.get(month).push(Number(date.slice(8)));
   }
-  return `第${ranges.map(({ start, end }) => start === end ? start : `${start}〜${end}`).join('・')}回`;
+  return [...months].map(([month, days]) => {
+    const runs = [];
+    for (const day of days) {
+      const run = runs.at(-1);
+      if (run && run.at(-1) === day - 1) run.push(day);
+      else runs.push([day]);
+    }
+    const list = runs.map(run => days.length > 3 && run.length >= 3
+      ? `${run[0]}〜${run.at(-1)}` : run.join('・')).join('・');
+    return `${Number(month.slice(5))}月${list}日`;
+  }).join('・');
 }
 
 function renderPortrait({ id, number, name, photo }, castType) {
@@ -83,7 +93,7 @@ function renderPortrait({ id, number, name, photo }, castType) {
 
 const credit = ({ name, affiliation }) => affiliation ? `${name}（${affiliation}）` : name;
 
-function renderCastCaption({ name, affiliation, sessions: appearances = [] }) {
+function renderCastCaption({ name, affiliation, sessions: appearances = [] }, showAppearances = true) {
   const nameLabel = name === comingSoon && !appearances.length
     ? ''
     : `<strong class="performer-name">${escape(name)}</strong>`;
@@ -91,7 +101,7 @@ function renderCastCaption({ name, affiliation, sessions: appearances = [] }) {
   const appearance = appearances.length
     ? `<small class="performer-appearance">${appearanceLabel(appearances)}</small>`
     : `<small class="performer-appearance performer-appearance-pending" lang="en">${comingSoon}</small>`;
-  return `<div class="cast-card-caption">${nameLabel}${affiliationLabel}${appearance}</div>`;
+  return `<div class="cast-card-caption">${nameLabel}${affiliationLabel}${showAppearances ? appearance : ''}</div>`;
 }
 
 function renderPerformer(person) {
@@ -119,7 +129,7 @@ function renderCharacter(role) {
 
 function renderEnsemble() {
   return `          <ul class="cast-grid plain-list" role="list">
-${ensemble.map((person) => `            <li class="cast-card">${renderCastCaption(person)}</li>`).join('\n')}
+${ensemble.map((person) => `            <li class="cast-card">${renderCastCaption(person, false)}</li>`).join('\n')}
           </ul>`;
 }
 
