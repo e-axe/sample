@@ -34,7 +34,7 @@ export const readingGroups = [
   ] },
   { label: "アイディール・友の会", roles: [
     { name: "葛城久代", idealRole: "てんや鶴姫",
-      reading: [reading("reading-18", 18, "小森結梨", [2,5,6]), unannounced()] },
+      reading: [reading("reading-18", 18, "小森結梨", []), unannounced()] },
     { name: "佐竹夜酔", idealRole: "お京の卵殻",
       reading: [reading("reading-19", 19, "日高里緒", [1,3,5], { affiliation: "まねきケチャ" }), reading("reading-20", 20, "夏目綾", [2,4,6,7,8])] },
   ] },
