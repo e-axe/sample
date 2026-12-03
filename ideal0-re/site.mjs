@@ -21,10 +21,11 @@ if (typeof flyerDialog?.showModal === 'function') {
   const imageFile = flyerDialog.querySelector('a');
 
   function showFlyerSide(link) {
-    image.alt = link.querySelector('img').alt;
-    image.width = Number(link.dataset.width);
-    image.height = Number(link.dataset.height);
-    image.src = link.href;
+    const preview = link.querySelector('img');
+    image.alt = preview.alt;
+    image.setAttribute('width', preview.getAttribute('width'));
+    image.setAttribute('height', preview.getAttribute('height'));
+    image.src = preview.src;
     imageFile.href = link.href;
     for (const side of sides) {
       side.setAttribute('aria-pressed', String(side.dataset.flyerSide === link.dataset.flyerOpen));
@@ -113,10 +114,15 @@ function writeScheduleSelection(performer, hash, replace = false) {
 if (performerFilter) {
   performerFilter.closest('.schedule-filter').hidden = false;
   performerFilter.addEventListener('change', () => {
-    writeScheduleSelection(performerFilter.value, '#schedule', true);
     updateScheduleFilter();
+    const openSession = sessions.find((session) => session.open);
+    writeScheduleSelection(performerFilter.value, openSession ? '#' + openSession.id : '#schedule', true);
   });
   readScheduleSelection();
+}
+
+function showOnlySession(activeSession) {
+  for (const session of sessions) session.open = session === activeSession;
 }
 
 function goToCastOrSession(id, focus) {
@@ -128,8 +134,7 @@ function goToCastOrSession(id, focus) {
       writeScheduleSelection('', location.hash, true);
       updateScheduleFilter();
     }
-    for (const session of sessions) if (session !== target) session.open = false;
-    target.open = true;
+    showOnlySession(target);
     destination = target.querySelector('summary');
   } else if (!target?.matches('.performer')) {
     return;
@@ -139,7 +144,9 @@ function goToCastOrSession(id, focus) {
 }
 
 function syncHash() {
-  goToCastOrSession(location.hash.slice(1), false);
+  const id = location.hash.slice(1);
+  if (!sessions.some((session) => session.id === id)) showOnlySession();
+  goToCastOrSession(id, false);
 }
 
 window.addEventListener('hashchange', syncHash);
@@ -170,6 +177,7 @@ document.addEventListener('click', (event) => {
     const performer = new URL(link.href).searchParams.get('performer');
     writeScheduleSelection(performer, link.hash);
     readScheduleSelection();
+    showOnlySession();
     focusSection(target);
     target.scrollIntoView({ block: 'start' });
     return;
@@ -197,6 +205,7 @@ for (const session of sessions) {
 let framePending = false;
 function updateMobileCta() {
   framePending = false;
+  if (!compact.matches) return;
   const headerBottom = header.getBoundingClientRect().bottom;
   const bookingBounds = booking.getBoundingClientRect();
   const flyerBounds = flyer.getBoundingClientRect();
@@ -204,21 +213,22 @@ function updateMobileCta() {
   const readingBooking = bookingBounds.top <= headerBottom + 20 && bookingBounds.bottom > headerBottom + 110;
   const viewingFlyer = flyerBounds.top < window.innerHeight && flyerBounds.bottom > headerBottom;
   const closingVisible = closingBounds.top < window.innerHeight - 60 && closingBounds.bottom > headerBottom;
-  mobileCta.hidden = !compact.matches
-    || heroButton.getBoundingClientRect().bottom > headerBottom
+  mobileCta.hidden = heroButton.getBoundingClientRect().bottom > headerBottom
     || readingBooking
     || viewingFlyer
     || closingVisible;
 }
 
 function queueMobileCta() {
-  if (!framePending) {
-    framePending = true;
-    requestAnimationFrame(updateMobileCta);
-  }
+  if (!compact.matches || framePending) return;
+  framePending = true;
+  requestAnimationFrame(updateMobileCta);
 }
 
 window.addEventListener('scroll', queueMobileCta, { passive: true });
-window.addEventListener('resize', queueMobileCta);
+window.addEventListener('resize', () => {
+  if (compact.matches) queueMobileCta();
+  else mobileCta.hidden = true;
+});
 document.addEventListener('toggle', queueMobileCta, true);
 queueMobileCta();
