@@ -57,7 +57,8 @@ for(const font of fontManifest.fonts){
  await access(path.join(root,font.license));
 }
 assert.equal(Date.parse(d.saleAt),Date.UTC(2026,10,12,13));
-assert.equal(d.ticketUrl,'https://confetti-web.com/@/may-holic23');
+assert.equal(d.ticketUrl,'https://www.s2.e-get.jp/lrpnot/pt/?lg=-1&s=I13027A');
+assert.equal(Date.parse(d.advanceSale.endsAt),Date.UTC(2026,11,13,12));
 const sale=Date.parse(d.saleAt),end=Date.parse(d.endsAt);
 assert.equal(getSaleState(sale-1,d.saleAt,d.endsAt),'upcoming');
 assert.equal(getSaleState(sale,d.saleAt,d.endsAt),'open');
@@ -69,9 +70,15 @@ assert(!html.includes('<details class="story-details"'));
 assert(!html.slice(html.indexOf('<section class="hero"'),html.indexOf('<section id="story"')).includes('上演時間'));
 assert(html.indexOf('id="show-results"')<html.indexOf('class="ticket-grid"'));
 assert(html.indexOf('class="purchase-reminder"')<html.indexOf('data-sale-link'));
-assert(html.includes(`href="${d.ticketUrl}" data-sale-link`) || html.includes(`data-sale-link href="${d.ticketUrl}"`));
+assert(html.includes(`href="${d.ticketUrl.replaceAll('&','&amp;')}" data-sale-link`));
+const saleLabels = [...html.matchAll(/<p class="sale-line" data-sale-label>(.*?)<\/p>/g)];
+assert.equal(saleLabels.length, 2);
+for (const [, label] of saleLabels) {
+  assert.equal(label.replace(/<[^>]*>/g,''), d.advanceSale.openMessage.join(''));
+}
 assert(!html.includes('aria-disabled'));
 const appJs=await readFile(path.join(root,'app.js'),'utf8');
+assert(!/カンフェティ|confetti-web\.com/i.test(html+appJs));
 assert(!appJs.includes("link.href = state === 'open'"));
 assert(!appJs.includes("lastSaleState !== 'open'"));
 assert(html.includes('https://x.com/mayholictheater'));

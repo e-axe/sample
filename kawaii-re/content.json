@@ -1,7 +1,16 @@
 {
   "title": "KAWAII偶像パラドキシカル 再演",
   "saleAt": "2026-11-12T22:00:00+09:00",
-  "ticketUrl": "https://confetti-web.com/@/may-holic23",
+  "ticketUrl": "https://www.s2.e-get.jp/lrpnot/pt/?lg=-1&s=I13027A",
+  "advanceSale": {
+    "endsAt": "2026-12-13T21:00:00+09:00",
+    "openMessage": [
+      "前売券は12/13（日）21:00まで。",
+      "販売状況はチケット販売ページでご確認ください。"
+    ],
+    "blogUrl": "https://ameblo.jp/may-holic/",
+    "xUrl": "https://x.com/mayholictheater"
+  },
   "officialUrl": "https://ameblo.jp/may-holic/entry-12983587226.html",
   "email": "mayholic20209@gmail.com",
   "castSchedule": {

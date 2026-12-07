@@ -246,6 +246,10 @@ render();
 
 let lastSaleState;
 let saleTimer;
+const advanceSaleEnds = Date.parse(data.advanceSale.endsAt);
+const saleLabels = [...document.querySelectorAll('[data-sale-label]')];
+const openSaleMarkup = saleLabels[0].cloneNode(true);
+const closedSaleMarkup = document.getElementById('advance-sale-closed');
 const countdownElements = [...document.querySelectorAll('[data-sale-countdown]')];
 function formatCountdown(ms) {
   if (ms <= 0) return '';
@@ -263,8 +267,10 @@ function updateSale() {
   const state = getSaleState(now, data.saleAt, data.endsAt);
   const upcoming = state === 'upcoming';
   const ended = state === 'ended';
-  if (state !== lastSaleState) {
-    lastSaleState = state;
+  const advanceClosed = state === 'open' && now >= advanceSaleEnds;
+  const displayState = advanceClosed ? 'advance-closed' : state;
+  if (displayState !== lastSaleState) {
+    lastSaleState = displayState;
     document.body.dataset.saleState = state;
     document.querySelectorAll('[data-sale-link]').forEach(link => {
       link.removeAttribute('aria-disabled');
@@ -273,11 +279,18 @@ function updateSale() {
     document.querySelectorAll('[data-sale-cta]').forEach(text => {
       text.textContent = upcoming ? '11/12 22:00 発売開始' : ended ? '公演は終了しました' : 'チケット販売ページへ';
     });
-    document.querySelectorAll('[data-sale-label]').forEach(text => {
-      text.textContent = upcoming ? '11/12（木）22:00 発売開始｜先着順' : ended ? '公演は終了しました。ご来場ありがとうございました。' : 'チケットの販売状況はカンフェティでご確認ください。';
+    saleLabels.forEach(label => {
+      if (advanceClosed) {
+        label.replaceChildren(closedSaleMarkup.content.cloneNode(true));
+      } else if (state === 'open') {
+        label.replaceChildren(...openSaleMarkup.cloneNode(true).childNodes);
+      } else {
+        label.textContent = upcoming ? '11/12（木）22:00 発売開始｜先着順' : '公演は終了しました。ご来場ありがとうございました。';
+      }
     });
     document.querySelectorAll('[data-sale-note]').forEach(text => {
-      text.textContent = upcoming ? 'チケットはリンク先のカンフェティでお求めいただけます。' : ended ? '最新のご案内は公式ブログ・公式Xをご確認ください。' : '出演日と券種をご確認のうえ、販売ページへお進みください。';
+      text.hidden = advanceClosed;
+      text.textContent = upcoming ? '販売開始後、販売状況はチケット販売ページでご確認ください。' : ended ? '最新のご案内は公式ブログ・公式Xをご確認ください。' : '出演日と券種をご確認のうえ、販売ページへお進みください。';
     });
   }
   const saleTime = Date.parse(data.saleAt);
@@ -287,8 +300,9 @@ function updateSale() {
     el.textContent = countdownText;
   });
   if (state !== 'ended') {
-    const next = upcoming ? Math.min(saleTime - now, 60000) : Date.parse(data.endsAt) - now;
-    saleTimer = setTimeout(updateSale, Math.min(Math.max(next, 1000), 86400000));
+    const eventEnds = Date.parse(data.endsAt);
+    const nextChange = upcoming ? Math.min(saleTime, now + 60000) : advanceClosed ? eventEnds : Math.min(advanceSaleEnds, eventEnds);
+    saleTimer = setTimeout(updateSale, Math.min(Math.max(nextChange - now, 1), 86400000));
   }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) updateSale(); });

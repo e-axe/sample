@@ -72,8 +72,11 @@ nav a:not(:last-child)::after { content: ""; position: absolute; right: -14px; t
 .button svg, .text-link svg { transition: transform .2s; }
 .button:hover svg, .text-link:hover svg:last-child { transform: translateX(3px); }
 .hero-cta { min-width: 360px; margin-top: 15px; }
-.sale-line { font-size: var(--important-size); font-weight: 700; margin-top: 12px; line-height: 1.8; max-width: 600px; }
-.sale-line::before { content: ""; display: inline-block; width: 13px; height: 13px; border: 1.5px solid var(--pink-ink); border-top-width: 4px; margin-right: 9px; vertical-align: -1px; }
+.sale-line { font-size: var(--important-size); font-weight: 700; margin-top: 12px; line-height: 1.8; max-width: 600px; position: relative; padding-inline-start: 22px; line-break: strict; }
+.sale-line::before { content: ""; position: absolute; inset-inline-start: 0; inset-block-start: .45em; width: 13px; height: 13px; border: 1.5px solid var(--pink-ink); border-top-width: 4px; }
+.hero-content > .sale-line { max-inline-size: 390px; text-align: start; }
+.sale-phrase { display: inline-block; max-inline-size: 100%; text-wrap: balance; }
+.sale-channels { white-space: nowrap; }
 .sale-countdown { display: inline-block; font-size: 13px; font-weight: 700; color: var(--pink-ink); background: #fff0f8; border: 1px solid #f2c4df; border-radius: 999px; padding: 2px 12px; margin-top: 6px; line-height: 1.7; font-variant-numeric: tabular-nums; }
 .micro { font-size: var(--caption-size); line-height: 1.8; margin-top: 4px; max-width: 600px; }
 
@@ -213,7 +216,7 @@ nav a:not(:last-child)::after { content: ""; position: absolute; right: -14px; t
 .purchase { grid-column: 1/-1; margin-top: 22px; }
 .purchase-reminder { font-size: var(--important-size); font-weight: 700; line-height: 1.9; margin-bottom: 12px; }
 .purchase > .button { width: 100%; max-width: 500px; font-size: 20px; gap: 20px; }
-.purchase > .sale-line { color: var(--pink-ink); margin-top: 10px; }
+.purchase > .sale-line { color: var(--pink-ink); margin-top: 10px; max-inline-size: 500px; }
 .ticket-link[aria-disabled="true"] { background: #29252a; cursor: default; }
 .purchase-notes { margin-top: 28px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 6px 0; font-size: 14px; }
 .purchase-notes summary { font-weight: 700; min-height: 44px; padding: 8px 0; }

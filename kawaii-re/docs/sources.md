@@ -78,3 +78,7 @@
 ## 2026-11-25 アフターイベント画像
 
 Drive「パラドキシカル原本ファイル」の [kawaii-re-event.jpg](https://drive.google.com/file/d/1boLoxTy9mzqhJRt-zxi4dnYeHLC5KpbQ/view)（875×1227px、283149 bytes）を `assets/after-event.jpg` に原寸・無加工で掲載。公演日程・チケットの直後に配置し、メニューと購入注意事項から誘導。既存の拡大ビューアを共用。12/16夜・12/20夜は開催なしと画像どおり案内。確認用GitHub Pagesを更新対象とする。
+
+## 2026-12-07 前売締切・販売ページ
+
+[主催者の販売案内](https://ameblo.jp/may-holic/entry-12986506188.html) で2026年12月13日（日）21:00 JSTの前売締切とGettii販売ページ（I13027A）を照合。締切後の案内先はメイホリック公式ブログと公式X。12/24の別イベントはこの修正の対象外。
