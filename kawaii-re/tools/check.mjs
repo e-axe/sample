@@ -70,7 +70,7 @@ assert(!html.includes('<details class="story-details"'));
 assert(!html.slice(html.indexOf('<section class="hero"'),html.indexOf('<section id="story"')).includes('上演時間'));
 assert(html.indexOf('id="show-results"')<html.indexOf('class="ticket-grid"'));
 assert(html.indexOf('class="purchase-reminder"')<html.indexOf('data-sale-link'));
-assert(html.includes(`href="${d.ticketUrl.replaceAll('&','&amp;')}" data-sale-link`));
+assert(html.includes(`target="_blank" rel="noopener noreferrer" href="${d.ticketUrl.replaceAll('&','&amp;')}" data-sale-link`));
 const saleLabels = [...html.matchAll(/<p class="sale-line" data-sale-label>(.*?)<\/p>/g)];
 assert.equal(saleLabels.length, 2);
 for (const [, label] of saleLabels) {
