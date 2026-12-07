@@ -2,11 +2,10 @@ export const castNumberLabel = (number) => String(number).padStart(2, '0');
 export const sessionId = (number) => `session-${castNumberLabel(number)}`;
 export const comingSoon = 'Coming Soon';
 
-// Existing public IDs are permanent. Portrait numbers follow the current billing order.
+// Existing public IDs and portrait numbers are permanent. The arrays define billing order.
 const reading = (id, number, name, rounds, { photo = true, affiliation } = {}) => ({
   id, number, name, photo, affiliation, sessions: rounds.map(sessionId),
 });
-const unannounced = (...rounds) => ({ name: comingSoon, sessions: rounds.map(sessionId) });
 
 export const readingGroups = [
   { roles: [
@@ -31,11 +30,11 @@ export const readingGroups = [
     { name: "田上梨乃", idealRole: "スティール・ボディ",
       reading: [reading("reading-16", 15, "堺萌香", [3,4,5,6,7,8]), reading("reading-15", 16, "日向しおん", [1,2], { affiliation: "点染テンセイ少女。" })] },
     { name: "森野真礼",
-      reading: [reading("reading-17", 17, "門林有羽", [], { affiliation: "SUPER☆GiRLS" }), unannounced()] },
+      reading: [reading("reading-17", 17, "門林有羽", [3,4,5,6], { affiliation: "SUPER☆GiRLS" }), reading("reading-33", 55, "髙橋美空", [1,2,7,8])] },
   ] },
   { label: "アイディール・友の会", roles: [
     { name: "葛城久代", idealRole: "てんや鶴姫",
-      reading: [reading("reading-18", 18, "小森結梨", []), unannounced()] },
+      reading: [reading("reading-18", 18, "小森結梨", [1,7,8]), reading("reading-34", 56, "益田珠希", [2,3,4,5,6], { affiliation: "マジカル・パンチライン" })] },
     { name: "佐竹夜酔", idealRole: "お京の卵殻",
       reading: [reading("reading-19", 19, "日高里緒", [1,3,5], { affiliation: "まねきケチャ" }), reading("reading-20", 20, "夏目綾", [2,4,6,7,8])] },
   ] },
@@ -45,9 +44,9 @@ export const readingGroups = [
     { name: "下坂咲子", idealRole: "グロップ・グライダー",
       reading: [reading("reading-24", 23, "三木谷奈々", [3,4,5,6,7,8]), reading("reading-23", 24, "那華喜シイナ", [1,2], { affiliation: "点染テンセイ少女。" })] },
     { name: "郡花奏", idealRole: "ポッピング・ツアー",
-      reading: [reading("reading-25", 25, "坂野愛羽", [1,3,4]), unannounced(2, 5, 6, 7, 8)] },
+      reading: [reading("reading-35", 57, "原田彩楓", [2,5,6,7,8]), reading("reading-25", 25, "坂野愛羽", [1,3,4])] },
     { name: "但馬小夏", idealRole: "バーニング・スプーン",
-      reading: [reading("reading-27", 26, "長澤茉里奈", []), unannounced()] },
+      reading: [reading("reading-27", 26, "長澤茉里奈", [1,2,5,6]), reading("reading-36", 58, "田中咲帆", [3,4,7,8])] },
     { name: "太田梨香子", idealRole: "フレミング・ビバレッジ",
       reading: [reading("reading-28", 27, "高畑結希", [1,2,7,8]), reading("reading-29", 28, "今村美月", [3,4,5,6])] },
   ] },
@@ -87,7 +86,13 @@ export const sessions = [
   { id: 'session-08', date: '2027-01-31', time: '16:30' },
 ];
 
-export const sales = { status: 'pending', url: null };
+export const sales = {
+  url: 'https://www.confetti-web.com/@/otonapro-74',
+  releases: [
+    { seats: 'VIPシート', date: '2026-12-13', time: '22:00' },
+    { seats: 'S席／特典付A席／A席', date: '2026-12-16', time: '22:00' },
+  ],
+};
 
 const allSessions = sessions.map(({ id }) => id);
 export const ensemble = [

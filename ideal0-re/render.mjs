@@ -33,7 +33,7 @@ const number = new Intl.NumberFormat('ja-JP');
 
 assert.equal(sessionNumbers.size, sessions.length, 'セッションIDが重複しています');
 const castNumbers = [...readingCast, ...actors, ...ensemble].map(({ number }) => number);
-assert.deepEqual(castNumbers, castNumbers.map((_, index) => index + 1), 'キャスト番号と掲載順が一致しません');
+assert.deepEqual(castNumbers.toSorted((a, b) => a - b), castNumbers.map((_, index) => index + 1), 'キャスト番号に欠番または重複があります');
 assert.equal(new Set(readingCast.map(({ id }) => id)).size, readingCast.length, 'READINGのIDが重複しています');
 const assignedIdeals = characters.map(({ idealRole }) => idealRole).filter(Boolean);
 assert.equal(actorsByRole.size, actors.length, 'ACTORの配役が重複しています');
@@ -214,20 +214,20 @@ function renderFares() {
 }
 
 function renderSale() {
-  const url = escape(sales.url ?? '');
-  const caption = 'チケット発売日';
-  const status = {
-    pending: '<strong>Coming soon</strong>',
-    announced: `<strong>${escape(sales.label ?? '')}</strong>`,
-    open: '<strong>販売中</strong>',
-    closed: '<strong>販売終了</strong>',
-  }[sales.status];
-  const buying = sales.status === 'open'
-    ? `<a class="button ribbon button-pink purchase" href="${url}" target="_blank" rel="noopener">カンフェティでチケットを購入 <span aria-hidden="true">↗</span></a>`
-    : url
-      ? `<p class="seller">チケット取扱 <a href="${url}" target="_blank" rel="noopener">カンフェティ ↗</a></p>`
-      : '<p class="seller">販売ページ Coming soon</p>';
-  return `          <div class="ticket-status"><i class="sign-icon ticket-icon" aria-hidden="true"></i><span>${caption}</span>${status}</div>\n          ${buying}`;
+  const releases = sales.releases.map(({ seats, date, time }) => {
+    const { month, day, weekday } = dateParts(date);
+    return `              <div><dt>${escape(seats)}</dt><dd><time datetime="${date}T${time}:00+09:00">${month}月${day}日（${weekday}）${time}〜</time></dd></div>`;
+  }).join('\n');
+  return `          <div class="ticket-status">
+            <h3><i class="sign-icon ticket-icon" aria-hidden="true"></i>チケット発売日</h3>
+            <dl class="ticket-releases">
+${releases}
+            </dl>
+          </div>
+          <div class="ticket-sales">
+            <a class="button ribbon button-pink purchase" href="${escape(sales.url)}" target="_blank" rel="noopener">カンフェティ販売ページ <span aria-hidden="true">↗</span></a>
+            <p>先着順。カンフェティの無料会員登録が必要です。</p>
+          </div>`;
 }
 
 const parts = {

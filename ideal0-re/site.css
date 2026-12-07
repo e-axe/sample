@@ -14,7 +14,7 @@
 }
 @font-face {
   font-family: "Noto Sans JP Web";
-  src: url("./assets/noto-sans-jp.woff2?v=20261202-1") format("woff2");
+  src: url("./assets/noto-sans-jp.woff2?v=20261207-1") format("woff2");
   font-weight: 400 900;
   font-display: swap;
 }
@@ -228,6 +228,8 @@ summary { cursor: pointer; }
 .flyer-inner { display: grid; gap: clamp(16px, 3vw, 28px); max-width: 840px; }
 .flyer-inner .section-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px 11px; }
 .flyer-inner .section-title small { font-size: 1rem; }
+.flyer-note { color: var(--muted); font-size: .875rem; }
+.flyer-note a { color: var(--dark-pink); text-underline-offset: 3px; }
 .flyer-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 4vw, 34px); padding: 0 7px 8px 0; }
 .flyer-image { display: grid; grid-template-rows: 1fr auto; padding: clamp(5px, 1vw, 11px); background: #fff; border: 1px solid #6d2750; box-shadow: 7px 8px 0 #d77bad; color: #6d2750; text-decoration: none; }
 .flyer-image img { width: 100%; height: auto; }
@@ -437,13 +439,18 @@ body:has(.flyer-dialog[open]) .mobile-cta { display: none; }
 .fare-details li + li, .guide li + li { margin-top: 3px; }
 .vip-extras h4 { color: var(--dark-pink); font-size: 14px; margin: 10px 0 3px; }
 .vip-extras p + p { margin-top: 4px; }
-.vip-extras a, .seller a { color: var(--dark-pink); text-underline-offset: 3px; }
-.ticket-status { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; min-height: 47px; margin-top: 10px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 7px; font-size: 13px; font-weight: 900; }
-.ticket-status strong { color: var(--pink); font-size: 18px; }
+.vip-extras a { color: var(--dark-pink); text-underline-offset: 3px; }
+.ticket-status { margin-top: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 7px; }
+.ticket-status h3 { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 .ticket-status .sign-icon { font-size: 26px; }
-.seller { min-height: 37px; display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
-.seller a { min-height: 42px; display: inline-flex; align-items: center; font-weight: 800; }
-.purchase { margin: 9px 0 9px 6px; }
+.ticket-releases { margin: 3px 0 0; }
+.ticket-releases > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; padding-block: 5px; font-size: 13px; }
+.ticket-releases > div + div { border-top: 1px solid var(--line); }
+.ticket-releases dt { font-weight: 800; }
+.ticket-releases dd { margin: 0; color: var(--dark-pink); font-size: 16px; font-weight: 900; }
+.ticket-releases time { white-space: nowrap; }
+.ticket-sales { display: grid; justify-items: start; gap: 5px; margin: 11px 0; }
+.ticket-sales p { color: var(--muted); font-size: 12px; }
 .guide ul { color: var(--muted); font-size: 13px; padding-bottom: 7px; }
 
 .visit { background: #fff9fc; }
