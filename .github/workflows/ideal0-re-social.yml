@@ -1,0 +1,36 @@
+name: Ideal0-Re share card
+
+on:
+  push:
+    paths:
+      - 'ideal0-re/index.html'
+      - 'ideal0-re/assets/share.jpg'
+      - '.github/scripts/check-ideal0-re-social.py'
+      - '.github/workflows/ideal0-re-social.yml'
+  pull_request:
+    paths:
+      - 'ideal0-re/index.html'
+      - 'ideal0-re/assets/share.jpg'
+      - '.github/scripts/check-ideal0-re-social.py'
+      - '.github/workflows/ideal0-re-social.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github/scripts
+            ideal0-re
+      - name: Check the X card and share image
+        run: |
+          python3 .github/scripts/check-ideal0-re-social.py ideal0-re https://e-axe.github.io/sample/ideal0-re/
+          test "$(file -b --mime-type ideal0-re/assets/share.jpg)" = image/jpeg
+          dimensions="$(file -b ideal0-re/assets/share.jpg | sed -nE 's/.*precision [0-9]+, ([0-9]+)x([0-9]+),.*/\1 \2/p')"
+          read -r width height <<< "$dimensions"
+          grep -Fq "<meta property=\"og:image:width\" content=\"$width\">" ideal0-re/index.html
+          grep -Fq "<meta property=\"og:image:height\" content=\"$height\">" ideal0-re/index.html
