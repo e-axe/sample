@@ -46,7 +46,7 @@ export const readingGroups = [
     { name: "郡花奏", idealRole: "ポッピング・ツアー",
       reading: [reading("reading-35", 57, "原田彩楓", [2,5,6,7,8]), reading("reading-25", 25, "坂野愛羽", [1,3,4])] },
     { name: "但馬小夏", idealRole: "バーニング・スプーン",
-      reading: [reading("reading-27", 26, "長澤茉里奈", [1,2,5,6]), reading("reading-36", 58, "田中咲帆", [3,4,7,8])] },
+      reading: [reading("reading-27", 26, "長澤茉里奈", [1,2,7,8]), reading("reading-36", 58, "田中咲帆", [3,4,5,6])] },
     { name: "太田梨香子", idealRole: "フレミング・ビバレッジ",
       reading: [reading("reading-28", 27, "高畑結希", [1,2,7,8]), reading("reading-29", 28, "今村美月", [3,4,5,6])] },
   ] },
@@ -90,7 +90,7 @@ export const sales = {
   url: 'https://www.confetti-web.com/@/otonapro-74',
   releases: [
     { seats: 'VIPシート', date: '2026-12-13', time: '22:00' },
-    { seats: 'S席／特典付A席／A席', date: '2026-12-16', time: '22:00' },
+    { seats: 'S席／特典付A席／A席', date: '2026-12-15', time: '22:00' },
   ],
 };
 
