@@ -58,6 +58,15 @@ function toggleMenu(open) {
 menu.parentElement.classList.add('has-menu');
 menu.hidden = false;
 menu.addEventListener('click', () => toggleMenu(menu.getAttribute('aria-expanded') !== 'true'));
+function closeMenuOutside(event) {
+  if (menu.getAttribute('aria-expanded') === 'true' &&
+      !menu.contains(event.target) && !nav.contains(event.target)) {
+    toggleMenu(false);
+  }
+}
+document.addEventListener('click', closeMenuOutside);
+document.addEventListener('focusin', closeMenuOutside);
+compact.addEventListener('change', () => toggleMenu(false));
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
     toggleMenu(false);

@@ -265,6 +265,7 @@ body:has(.flyer-dialog[open]) .mobile-cta { display: none; }
 .chip-filled:hover { background: var(--dark-pink); }
 .cast-schedule-link { gap: 5px; }
 .cast-photo-hint { color: var(--muted); font-size: .875rem; }
+.cast-photo-hint span, .panel-note span, .panel-intro span { display: inline-block; }
 .character-list { display: grid; gap: clamp(22px, 3.1vw, 40px); }
 .character {
   background: radial-gradient(ellipse at 75% 55%, #ed9bcc36, transparent 63%), linear-gradient(160deg, #fff8fc, #fff8fc00 85%);
@@ -379,7 +380,7 @@ body:has(.flyer-dialog[open]) .mobile-cta { display: none; }
 .booking-shortcuts a:hover, .booking-shortcuts a:focus-visible { color: #480326; border-color: var(--pink); background: #fbd9ed; }
 .booking-shortcuts .sign-icon { font-size: 24px; }
 .booking-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; align-items: start; }
-.info-panel { min-width: 0; border: 1px solid #9d3b7c; background: #fff8fc; padding: clamp(14px, 2.35vw, 30px); border-radius: 15px; }
+.info-panel { container-type: inline-size; min-width: 0; border: 1px solid #9d3b7c; background: #fff8fc; padding: clamp(14px, 2.35vw, 30px); border-radius: 15px; }
 .info-panel:target { border-color: var(--pink); }
 .panel-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; line-height: 1; margin-bottom: 7px; font-size: clamp(33px, 4.25vw, 55px); }
 .panel-heading > span { font: italic 900 1em/.95 var(--display); }
@@ -450,7 +451,7 @@ body:has(.flyer-dialog[open]) .mobile-cta { display: none; }
 .ticket-releases dd { margin: 0; color: var(--dark-pink); font-size: 16px; font-weight: 900; }
 .ticket-releases time { white-space: nowrap; }
 .ticket-sales { display: grid; justify-items: start; gap: 5px; margin: 11px 0; }
-.ticket-sales p { color: var(--muted); font-size: 12px; }
+.ticket-sales p { color: var(--muted); font-size: 12px; text-wrap: balance; }
 .guide ul { color: var(--muted); font-size: 13px; padding-bottom: 7px; }
 
 .visit { background: #fff9fc; }
@@ -605,8 +606,13 @@ body:has(.flyer-dialog[open]) .mobile-cta { display: none; }
 }
 @media (max-width: 360px) {
   .shell { width: calc(100% - 25px); }
-  .day-row { --day-label-width: 65px; }
-  .session summary { min-width: 65px; }
+}
+@container (max-width: 365px) {
+  .ticket-releases > div { flex-direction: column; }
+}
+@container (max-width: 300px) {
+  .day-row { --day-label-width: 78px; padding-inline: 6px; }
+  .session summary { min-width: 69px; }
   .session-detail { padding-inline: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
