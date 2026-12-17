@@ -88,12 +88,41 @@ nav.addEventListener('click', (event) => {
   if (section) focusSection(section);
 });
 
+function selectedPerformerCard({ name, role, portrait }) {
+  const card = document.createElement('div');
+  card.className = 'session-selection';
+  if (portrait) {
+    const image = new Image(42, 42);
+    image.alt = '';
+    image.src = portrait;
+    card.append(image);
+  }
+  const caption = document.createElement('div');
+  const label = document.createElement('small');
+  label.textContent = '選択中の出演者';
+  const performer = document.createElement('strong');
+  performer.textContent = name;
+  const part = document.createElement('span');
+  part.textContent = role;
+  caption.append(label, performer, part);
+  card.append(caption);
+  return card;
+}
+
 function updateScheduleFilter() {
   const selected = performerFilter.selectedOptions[0];
   const matching = selected?.value ? selected.dataset.sessions.split(' ').filter(Boolean) : null;
+  const card = matching?.length ? selectedPerformerCard(selected.dataset) : null;
   for (const session of sessions) {
     session.hidden = Boolean(matching && !matching.includes(session.id));
     if (session.hidden) session.open = false;
+    session.querySelector('.session-selection')?.remove();
+    session.querySelector('.schedule-cast [aria-current]')?.removeAttribute('aria-current');
+    if (!card || session.hidden) continue;
+    session.querySelector('.session-detail h3').after(card.cloneNode(true));
+    // Only READING performers have individual rows in the session list.
+    const link = session.querySelector(`.schedule-cast a[href="#${CSS.escape(selected.value)}"]`);
+    link?.setAttribute('aria-current', 'true');
   }
   for (const day of scheduleDays) day.hidden = day.querySelector('.session:not([hidden])') === null;
   scheduleList.hidden = matching?.length === 0;

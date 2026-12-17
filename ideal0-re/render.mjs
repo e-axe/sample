@@ -131,6 +131,13 @@ ${ensemble.map((person) => `            <li class="cast-card">${renderCastCaptio
           </ul>`;
 }
 
+function renderPerformerOption(person) {
+  const role = person.role ? person.role + ' 役' : 'アンサンブル';
+  const portrait = person.photo ? ` data-portrait="./assets/${escape(portraitPath(person.number))}"` : '';
+  const label = credit(person) + (person.role ? ' ／ ' + person.role : '');
+  return `                <option value="${escape(person.id)}" data-sessions="${person.sessions.join(' ')}" data-name="${escape(person.name)}" data-role="${escape(role)}"${portrait}>${escape(label)}</option>`;
+}
+
 function renderScheduleFilter() {
   const groups = [
     { label: 'READING', people: readingCast },
@@ -140,7 +147,7 @@ function renderScheduleFilter() {
   const options = groups.map(({ label: groupLabel, people }) => {
     if (!people.length) return '';
     return `              <optgroup label="${groupLabel}">
-${people.map((person) => `                <option value="${escape(person.id)}" data-sessions="${person.sessions.join(' ')}">${escape(credit(person))}${person.role ? ` ／ ${escape(person.role)}` : ''}</option>`).join('\n')}
+${people.map(renderPerformerOption).join('\n')}
               </optgroup>`;
   }).filter(Boolean).join('\n');
   return `          <div class="schedule-filter" hidden>
