@@ -8,7 +8,7 @@ const escape = (value) => String(value).replace(/[&<>"']/g, (character) => ({
 }[character]));
 const sessionNumbers = new Map(sessions.map(({ id }, index) => [id, index + 1]));
 const allAppearances = [...sessionNumbers.keys()];
-const portraitPath = (number) => `cast/ideal0-re-cast-${castNumberLabel(number)}.webp?v=20261201-2`;
+const portraitPath = (number) => `cast/ideal0-re-cast-${castNumberLabel(number)}.webp?v=20261217-1`;
 const placeholderPortraits = {
   reading: 'cast/ideal0-re-coming-soon-a.webp',
   actor: 'cast/ideal0-re-coming-soon-b.webp',
